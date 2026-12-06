@@ -53,4 +53,72 @@ void main() {
     expect(activities[0].id, startsWith('act-'));
     expect(activities[0].id, isNot(activities[1].id));
   });
+
+  group('applyActivityField', () {
+    const base = Activity(
+      id: 'a',
+      name: 'Squat',
+      duration: 60,
+      type: ActivityType.exercise,
+      sets: 3,
+      reps: '5',
+    );
+
+    test('duration goes through the default-on-invalid rule', () {
+      expect(
+        applyActivityField(base, ActivityField.duration, '90').duration,
+        90,
+      );
+      expect(
+        applyActivityField(base, ActivityField.duration, '').duration,
+        120,
+      );
+      expect(
+        applyActivityField(base, ActivityField.duration, '0').duration,
+        120,
+      );
+    });
+
+    test('sets are cleared by empty or invalid input', () {
+      expect(applyActivityField(base, ActivityField.sets, '4').sets, 4);
+      expect(applyActivityField(base, ActivityField.sets, '').sets, isNull);
+      expect(applyActivityField(base, ActivityField.sets, '-1').sets, isNull);
+    });
+
+    test('text fields and the type are stored as given', () {
+      final named = applyActivityField(base, ActivityField.name, 'Deadlift');
+      expect(named.name, 'Deadlift');
+      expect(named.reps, '5');
+      expect(applyActivityField(base, ActivityField.reps, '8-10').reps, '8-10');
+      expect(
+        applyActivityField(base, ActivityField.weight, '80 kg').weight,
+        '80 kg',
+      );
+      expect(
+        applyActivityField(
+          base,
+          ActivityField.description,
+          'Keep a flat back',
+        ).description,
+        'Keep a flat back',
+      );
+      expect(
+        applyActivityField(base, ActivityField.type, ActivityType.rest).type,
+        ActivityType.rest,
+      );
+    });
+
+    test('media replaces the list', () {
+      const media = Media(
+        id: 'm',
+        fileName: 'f.webp',
+        originalName: 'x.jpg',
+        mimeType: 'image/webp',
+        fileSize: 1,
+      );
+      expect(applyActivityField(base, ActivityField.media, [media]).media, [
+        media,
+      ]);
+    });
+  });
 }

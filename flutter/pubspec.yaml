@@ -44,6 +44,8 @@ dependencies:
   youtube_player_iframe: ^6.0.2
   url_launcher: ^6.3.3
   intl: ^0.20.2
+  image_picker: ^1.2.4
+  http_parser: ^4.1.2
 
 dev_dependencies:
   flutter_test:

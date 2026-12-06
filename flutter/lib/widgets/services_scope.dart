@@ -12,6 +12,10 @@ class ServicesScope extends InheritedWidget {
 
   final AppServices services;
 
+  /// For widgets that also work without a scope (tests, previews).
+  static AppServices? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<ServicesScope>()?.services;
+
   static AppServices of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<ServicesScope>();
     assert(scope != null, 'No ServicesScope above this context.');

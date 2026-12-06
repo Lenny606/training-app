@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:apex/data/api_exception.dart';
+import 'package:apex/domain/plan.dart';
 import 'package:apex/domain/workout_session.dart';
 import 'package:apex/features/workout/sound_player.dart';
 import 'package:apex/features/workout/workout_controller.dart';
@@ -548,6 +549,120 @@ void main() {
       final player = SoundPlayer(backend);
 
       await expectLater(player.play(WorkoutSound.low), completes);
+    });
+  });
+
+  group('refreshPlans', () {
+    test('shows new and renamed plans without a loading state', () async {
+      var plans = [threeStepPlan('p1')];
+      final h = await Harness.create(loadPlans: () async => plans);
+      addTearDown(h.controller.dispose);
+      await h.controller.load();
+      final statuses = <WorkoutLoadStatus>[];
+      h.controller.addListener(() => statuses.add(h.controller.status));
+
+      plans = [threeStepPlan('p1'), threeStepPlan('p2')];
+      await h.controller.refreshPlans();
+
+      expect(h.controller.plans.map((p) => p.id), ['p1', 'p2']);
+      expect(statuses, everyElement(WorkoutLoadStatus.ready));
+    });
+
+    test('keeps a running session when its plan did not change', () async {
+      final h = await Harness.create(plans: [threeStepPlan('p1')]);
+      addTearDown(h.controller.dispose);
+      await h.controller.load();
+      h.controller.playPause();
+      h.clock.now += 1000;
+      h.controller.tickNow();
+      final before = h.controller.state;
+
+      await h.controller.refreshPlans();
+
+      expect(h.controller.state, before);
+      expect(h.controller.state?.isPlaying, isTrue);
+    });
+
+    test('restarts a plan that was edited', () async {
+      var plans = [threeStepPlan('p1')];
+      final h = await Harness.create(loadPlans: () async => plans);
+      addTearDown(h.controller.dispose);
+      await h.controller.load();
+      h.controller.playPause();
+      h.controller.skipForward();
+
+      plans = [
+        plan('p1', [
+          activity('a', duration: 10),
+          activity('b', duration: 2, type: ActivityType.rest),
+        ]),
+      ];
+      await h.controller.refreshPlans();
+
+      expect(h.controller.state?.activityIndex, 0);
+      expect(h.controller.state?.isPlaying, isFalse);
+      expect(h.controller.state?.secondsRemaining, 10);
+    });
+
+    test(
+      'falls back to the first plan when the selected one is gone',
+      () async {
+        var plans = [threeStepPlan('p1'), threeStepPlan('p2')];
+        final h = await Harness.create(loadPlans: () async => plans);
+        addTearDown(h.controller.dispose);
+        await h.controller.load();
+        h.controller.selectPlan('p2');
+
+        plans = [threeStepPlan('p1')];
+        await h.controller.refreshPlans();
+
+        expect(h.controller.selectedPlanId, 'p1');
+        expect(h.controller.state?.activityIndex, 0);
+      },
+    );
+
+    test('an emptied list leaves no state', () async {
+      var plans = [threeStepPlan('p1')];
+      final h = await Harness.create(loadPlans: () async => plans);
+      addTearDown(h.controller.dispose);
+      await h.controller.load();
+
+      plans = [];
+      await h.controller.refreshPlans();
+
+      expect(h.controller.state, isNull);
+      expect(h.controller.selectedPlanId, isNull);
+    });
+
+    test('a failed refresh keeps what is shown', () async {
+      var fail = false;
+      final h = await Harness.create(
+        loadPlans: () async {
+          if (fail) throw const NetworkException();
+          return [threeStepPlan('p1')];
+        },
+      );
+      addTearDown(h.controller.dispose);
+      await h.controller.load();
+
+      fail = true;
+      await h.controller.refreshPlans();
+
+      expect(h.controller.status, WorkoutLoadStatus.ready);
+      expect(h.controller.plans, hasLength(1));
+    });
+
+    test('does nothing before the first load', () async {
+      var calls = 0;
+      final h = await Harness.create(
+        loadPlans: () async {
+          calls++;
+          return [threeStepPlan()];
+        },
+      );
+      addTearDown(h.controller.dispose);
+      await h.controller.refreshPlans();
+      expect(calls, 0);
     });
   });
 }

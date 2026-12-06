@@ -2,12 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'data/auth_service.dart';
+import 'features/admin/admin_screen.dart';
+import 'features/admin/plan_editor_pane.dart' show confirmDiscardChanges;
 import 'features/auth/login_screen.dart';
 import 'features/auth/register_screen.dart';
 import 'features/settings/settings_screen.dart';
 import 'features/videos/videos_screen.dart';
 import 'features/workout/workout_screen.dart';
 import 'widgets/adaptive_scaffold.dart';
+import 'widgets/services_scope.dart';
 
 const splashPath = '/splash';
 const loginPath = '/login';
@@ -114,10 +117,16 @@ GoRouter buildRouter(AuthService auth) {
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AdaptiveScaffold(
           currentIndex: shell.currentIndex,
-          onSelected: (index) => shell.goBranch(
-            index,
-            initialLocation: index == shell.currentIndex,
-          ),
+          onSelected: (index) async {
+            final admin = ServicesScope.maybeOf(context)?.admin;
+            if (index != shell.currentIndex &&
+                admin != null &&
+                admin.hasUnsavedChanges) {
+              if (!await confirmDiscardChanges(context)) return;
+              admin.editor?.discard();
+            }
+            shell.goBranch(index, initialLocation: index == shell.currentIndex);
+          },
           onSignOut: auth.logout,
           body: shell,
         ),
@@ -133,9 +142,20 @@ GoRouter buildRouter(AuthService auth) {
                         )
                       : d.path == '/videos'
                       ? const VideosScreen()
+                      : d.path == '/admin'
+                      ? const AdminScreen()
                       : d.path == '/settings'
                       ? SettingsScreen(onSignOut: auth.logout)
                       : _PlaceholderScreen(d.label),
+                  routes: [
+                    if (d.path == '/admin')
+                      GoRoute(
+                        path: 'plans/:planId',
+                        builder: (context, state) => PlanEditorScreen(
+                          planId: state.pathParameters['planId']!,
+                        ),
+                      ),
+                  ],
                 ),
               ],
             ),

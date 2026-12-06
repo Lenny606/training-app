@@ -51,6 +51,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
   WorkoutController? _controller;
   MediaAccess? _access;
   bool _ownsController = false;
+  ValueNotifier<int>? _plansSignal;
   final FocusNode _spaceFocus = FocusNode(
     debugLabel: 'workout-space',
     skipTraversal: true,
@@ -67,6 +68,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
       return;
     }
     final services = ServicesScope.of(context);
+    _plansSignal = services.content.plans..addListener(_handlePlansChanged);
     _ownsController = true;
     _access = MediaAccess(
       baseUri: services.api.baseUri,
@@ -82,6 +84,8 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
     _controller = controller;
     _load(widget.planParam);
   }
+
+  void _handlePlansChanged() => _controller?.refreshPlans();
 
   Future<void> _load(String? planParam) async {
     final controller = _controller!;
@@ -102,6 +106,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
 
   @override
   void dispose() {
+    _plansSignal?.removeListener(_handlePlansChanged);
     if (_ownsController) _controller?.dispose();
     _spaceFocus.dispose();
     super.dispose();

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/widgets.dart';
 
@@ -110,6 +111,36 @@ class WorkoutController extends ChangeNotifier with WidgetsBindingObserver {
         ? session.reconcile(persisted, plan, _nowMs())
         : session.initialState(plan);
     _persist();
+  }
+
+  /// Re-reads the plans after they changed elsewhere (Administration) without
+  /// a loading state. The running session is kept only when its plan is
+  /// unchanged; an edited plan restarts from the top because the saved
+  /// position and remaining time may no longer fit it.
+  Future<void> refreshPlans() async {
+    if (_status != WorkoutLoadStatus.ready) return;
+    final List<TrainingPlan> plans;
+    try {
+      plans = await _loadPlans();
+    } on Object {
+      return;
+    }
+    if (_disposed) return;
+    final previous = selectedPlan;
+    _plans = plans;
+    final current = selectedPlan;
+    if (current == null) {
+      _selectedPlanId = plans.isEmpty ? null : plans.first.id;
+      final fallback = selectedPlan;
+      _state = fallback == null ? null : session.initialState(fallback);
+    } else if (previous == null ||
+        jsonEncode(previous.toJson()) != jsonEncode(current.toJson())) {
+      _state = session.initialState(current);
+    }
+    _persist();
+    _syncTimer();
+    _syncWakeLock();
+    notifyListeners();
   }
 
   /// Picking another plan always starts it from the top, silently.

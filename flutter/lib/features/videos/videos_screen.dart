@@ -54,6 +54,7 @@ class VideosScreen extends StatefulWidget {
 
 class _VideosScreenState extends State<VideosScreen> {
   Future<List<Video>> Function()? _load;
+  ValueNotifier<int>? _videosSignal;
   List<Video>? _videos;
   Object? _error;
   bool _loading = true;
@@ -63,8 +64,21 @@ class _VideosScreenState extends State<VideosScreen> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_load != null) return;
-    _load = widget.loadVideos ?? ServicesScope.of(context).videos.list;
+    final services = widget.loadVideos == null
+        ? ServicesScope.of(context)
+        : ServicesScope.maybeOf(context);
+    _load = widget.loadVideos ?? services!.videos.list;
+    _videosSignal = services?.content.videos
+      ?..addListener(_handleVideosChanged);
     _fetch();
+  }
+
+  void _handleVideosChanged() => _fetch(silent: true);
+
+  @override
+  void dispose() {
+    _videosSignal?.removeListener(_handleVideosChanged);
+    super.dispose();
   }
 
   Future<void> _fetch({bool silent = false}) async {

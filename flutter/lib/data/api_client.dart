@@ -73,24 +73,32 @@ class ApiClient {
   Future<Map<String, dynamic>> getJson(
     String path, {
     bool authenticated = true,
-  }) => _json('GET', path, null, authenticated);
+  }) => _json('GET', path, null, authenticated, jsonTimeout);
 
+  /// [timeout] replaces the default for slow endpoints (AI image generation).
   Future<Map<String, dynamic>> postJson(
     String path, {
     Object? body,
     bool authenticated = true,
-  }) => _json('POST', path, body ?? const <String, dynamic>{}, authenticated);
+    Duration? timeout,
+  }) => _json(
+    'POST',
+    path,
+    body ?? const <String, dynamic>{},
+    authenticated,
+    timeout ?? jsonTimeout,
+  );
 
   Future<Map<String, dynamic>> patchJson(
     String path,
     Object body, {
     bool authenticated = true,
-  }) => _json('PATCH', path, body, authenticated);
+  }) => _json('PATCH', path, body, authenticated, jsonTimeout);
 
   Future<Map<String, dynamic>> delete(
     String path, {
     bool authenticated = true,
-  }) => _json('DELETE', path, null, authenticated);
+  }) => _json('DELETE', path, null, authenticated, jsonTimeout);
 
   /// For SSE and multipart. `build` is called again for the retry after a
   /// token refresh, because a sent request cannot be reused. [timeout] only
@@ -101,12 +109,24 @@ class ApiClient {
     bool authenticated = true,
   }) => _dispatch(build, authenticated, timeout ?? uploadTimeout);
 
+  /// Like [send] but reads the reply as a JSON object (multipart uploads).
+  /// [timeout] covers both the response headers and the body.
+  Future<Map<String, dynamic>> sendJson(
+    http.BaseRequest Function() build, {
+    Duration? timeout,
+    bool authenticated = true,
+  }) {
+    final limit = timeout ?? uploadTimeout;
+    return _readJson(() => _dispatch(build, authenticated, limit), limit, null);
+  }
+
   Future<Map<String, dynamic>> _json(
     String method,
     String path,
     Object? body,
     bool authenticated,
-  ) async {
+    Duration timeout,
+  ) {
     http.BaseRequest build() {
       final request = http.Request(method, uriFor(path));
       request.headers['accept'] = 'application/json';
@@ -117,15 +137,27 @@ class ApiClient {
       return request;
     }
 
-    final streamed = await _dispatch(build, authenticated, jsonTimeout);
+    return _readJson(
+      () => _dispatch(build, authenticated, timeout),
+      timeout,
+      '$method ${uriFor(path).path}',
+    );
+  }
+
+  Future<Map<String, dynamic>> _readJson(
+    Future<http.StreamedResponse> Function() dispatch,
+    Duration timeout,
+    String? logLabel,
+  ) async {
+    final streamed = await dispatch();
     final http.Response response;
     try {
-      response = await http.Response.fromStream(streamed).timeout(jsonTimeout);
+      response = await http.Response.fromStream(streamed).timeout(timeout);
     } on Exception catch (error) {
       throw _asNetworkException(error);
     }
-    if (kDebugMode) {
-      debugPrint('$method ${uriFor(path).path} -> ${response.statusCode}');
+    if (kDebugMode && logLabel != null) {
+      debugPrint('$logLabel -> ${response.statusCode}');
     }
 
     final decoded = _decode(response);

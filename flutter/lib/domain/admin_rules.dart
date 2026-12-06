@@ -50,3 +50,42 @@ Map<String, dynamic> defaultNewPlan() => {
     ).toJson(),
   ],
 };
+
+enum ActivityField {
+  name,
+  type,
+  duration,
+  sets,
+  reps,
+  weight,
+  description,
+  media,
+}
+
+/// Text fields arrive as raw strings; numeric ones go through the same
+/// parsing as the web editor, and empty optional text is stored as an empty
+/// string (not cleared) just as the web does.
+Activity applyActivityField(
+  Activity activity,
+  ActivityField field,
+  Object value,
+) {
+  switch (field) {
+    case ActivityField.name:
+      return activity.copyWith(name: value as String);
+    case ActivityField.type:
+      return activity.copyWith(type: value as ActivityType);
+    case ActivityField.duration:
+      return activity.copyWith(duration: parseDurationField(value as String));
+    case ActivityField.sets:
+      return activity.copyWith(sets: parseSetsField(value as String));
+    case ActivityField.reps:
+      return activity.copyWith(reps: value as String);
+    case ActivityField.weight:
+      return activity.copyWith(weight: value as String);
+    case ActivityField.description:
+      return activity.copyWith(description: value as String);
+    case ActivityField.media:
+      return activity.copyWith(media: value as List<Media>);
+  }
+}
