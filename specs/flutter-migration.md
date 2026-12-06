@@ -973,7 +973,7 @@ flutter analyze && flutter test`, `./scripts/build-flutter-web.sh`. Artefakt `.o
 - [x] F1 Auth service + `/api/v1/auth/*` + `getRequestUser`
 - [x] F2 Datové `/api/v1/*` + bearer v existujících endpointech
 - [x] F3 Flutter kostra, téma, navigace, build skript
-- [ ] F4 Doména + testy parity
+- [x] F4 Doména + testy parity
 - [ ] F5 ApiClient, TokenStore, AuthService
 - [ ] F6 Login, registrace, guard
 - [ ] F7 Workout timer
@@ -1023,6 +1023,11 @@ flutter analyze && flutter test`, `./scripts/build-flutter-web.sh`. Artefakt `.o
 - F3: medium rail je bez labelů (`NavigationRailLabelType.none`) podle tracker řádku testů; popisky zůstávají v sémantice destinací. Pro ikony 5 cílů to může být málo čitelné, případně přepnout na `selected`.
 - F3: `AdaptiveScaffold` přijímá `currentIndex`, `onSelected` a `body` (ne `StatefulNavigationShell`), aby šel testovat bez routeru; napojení je v `router.dart`. Přidán i pomocný `ContentWidth` (max 1080 dp) v `window_class.dart`, zatím nepoužitý.
 - F3: ikony `web/icons/Icon-*.png` (včetně maskable) i `web/favicon.png` jsou kopie `public/logo192.png` / `logo512.png`; maskable varianta nemá safe zone. Ručně v prohlížeči se kostra nekontrolovala (jen HTTP kódy a widget testy).
+- F4: `defaultNewPlan()` vrací `Map<String, dynamic>` (tělo pro `POST /api/v1/plans`: bez id plánu, aktivity s ID `act-<uuid>`), ne `TrainingPlan`, protože plán před založením nemá id.
+- F4: `ApiTokenSummary.toJson` zapisuje `lastUsedAt: null` explicitně (v kontraktu je nullable, ne volitelné); `PersistedSession.toJson` stejně zapisuje `endsAt: null` jako web.
+- F4: `Activity.copyWith` u volitelných polí (`sets`, `reps`, `weight`, `description`, `media`) rozliší "ponechat" a "nastavit na null" (sentinel), editor admina tak půjde pole vyprázdnit.
+- F4: přidáno mimo výčet plánu: `PersistedSession.fromState` (uložení stavu ve tvaru webu), `==`/`hashCode` u `WorkoutState`, `defaultActivityDuration` v `admin_rules.dart`. `parseDurationField`/`parseSetsField` věrně portují `parseInt` (ořez úvodních mezer, číselný prefix, `0x`), takže `"30s"` dá 30 a `"1.9"` dá 1.
+- F4: tabulka přechodů v plánu sedí s `useWorkoutSession.ts`, rozdíl nenalezen. Doplněné okrajové chování (plán neurčuje): `skipForward` na poslední aktivitě ponechá `secondsRemaining` (jako web) a vynuluje `endsAtMs`; `skipForward` v plánu bez aktivit dokončí (jako web); `skipBackward` z dokončeného stavu dokončení zruší, ale nespustí hodiny.
 - Prostředí: nativní `better-sqlite3` ve WSL je zkompilovaný pro Node 24 (NODE_MODULE_VERSION 137), výchozí `/usr/bin/node` je v22, takže `npm test` pod ním padá (82 testů). Příkazy se pouštěly s `PATH=$HOME/.nvm/versions/node/v24.13.0/bin:$PATH`; nic se nepřebuilovalo.
 
 ---

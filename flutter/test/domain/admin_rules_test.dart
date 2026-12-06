@@ -1,0 +1,56 @@
+import 'package:apex/domain/admin_rules.dart';
+import 'package:apex/domain/plan.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  group('parseDurationField', () {
+    test('falls back to the default for empty, zero, negative or junk', () {
+      expect(parseDurationField(''), 120);
+      expect(parseDurationField('0'), 120);
+      expect(parseDurationField('-5'), 120);
+      expect(parseDurationField('abc'), 120);
+    });
+
+    test('parses positive numbers like parseInt', () {
+      expect(parseDurationField('90'), 90);
+      expect(parseDurationField(' 45 '), 45);
+      expect(parseDurationField('30s'), 30);
+      expect(parseDurationField('1.9'), 1);
+      expect(parseDurationField('+7'), 7);
+    });
+  });
+
+  group('parseSetsField', () {
+    test('returns null for empty, zero, negative or junk', () {
+      expect(parseSetsField(''), isNull);
+      expect(parseSetsField('0'), isNull);
+      expect(parseSetsField('-5'), isNull);
+      expect(parseSetsField('abc'), isNull);
+    });
+
+    test('parses positive numbers', () {
+      expect(parseSetsField('90'), 90);
+      expect(parseSetsField('3x'), 3);
+    });
+  });
+
+  test('defaultNewPlan seeds one exercise and one rest', () {
+    final body = defaultNewPlan();
+    expect(body['name'], 'New Training Plan');
+    expect(body['daysPerWeek'], 3);
+    expect(body.containsKey('id'), isFalse);
+
+    final activities = (body['activities'] as List)
+        .map((a) => Activity.fromJson(a as Map<String, dynamic>))
+        .toList();
+    expect(activities.map((a) => a.type), [
+      ActivityType.exercise,
+      ActivityType.rest,
+    ]);
+    expect(activities.map((a) => a.duration), [180, 90]);
+    expect(activities[0].sets, 3);
+    expect(activities[0].weight, '60 kg');
+    expect(activities[0].id, startsWith('act-'));
+    expect(activities[0].id, isNot(activities[1].id));
+  });
+}
