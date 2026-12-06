@@ -972,7 +972,7 @@ flutter analyze && flutter test`, `./scripts/build-flutter-web.sh`. Artefakt `.o
 - [ ] F0 Toolchain a rozhodnutí D15–D17 👤
 - [x] F1 Auth service + `/api/v1/auth/*` + `getRequestUser`
 - [x] F2 Datové `/api/v1/*` + bearer v existujících endpointech
-- [ ] F3 Flutter kostra, téma, navigace, build skript
+- [x] F3 Flutter kostra, téma, navigace, build skript
 - [ ] F4 Doména + testy parity
 - [ ] F5 ApiClient, TokenStore, AuthService
 - [ ] F6 Login, registrace, guard
@@ -1015,6 +1015,14 @@ flutter analyze && flutter test`, `./scripts/build-flutter-web.sh`. Artefakt `.o
 - F2: test bearer přístupu k `/uploads/:filename` je `src/routes/-uploads.test.ts` (včetně Range a 401 pro neplatný bearer).
 - F2: ruční průchod React UI (`/`, `/admin`, `/videos`, `/assistant`, `/settings`) neproběhl (bez prohlížeče); pokrývají ho nezměněné existující testy a cookie smoke test přes curl. `src/routeTree.gen.ts` přegenerován `npm run generate-routes`.
 - F2: ve vývojovém serveru (Vite) se existující soubory z `uploads/` servírují staticky bez auth, takže curl na `/uploads/<soubor>` tam vrací 200 i bez tokenu. Produkční build (`node .output/server/index.mjs`, nutný `JWT_SECRET`) to ověřil správně: bearer 200, bez tokenu a s neplatným bearerem 401. Bylo tak i před F2.
+- F3: `flutter create` s fallbackem `--org io.github.lenny606` (D15 ještě není), applicationId je tedy `io.github.lenny606.apex`; po rozhodnutí D15 ho přepsat.
+- F3: Android debug build (`flutter build apk --debug`) neproběhl, ve WSL zatím chybí JDK a Android SDK (F0). Manifesty (INTERNET v main, cleartext jen v debug) jsou upravené, ale neověřené buildem.
+- F3: `flutter build web` v téhle verzi (3.44) nezná `--pwa-strategy`, takže skript přepínač přidá jen tehdy, když ho `--help` uvádí. Build i tak vyrobí `flutter_service_worker.js`, což je jen stub, který se sám odregistruje; s `public/sw.js` (scope `/`) se nepere.
+- F3: `npm run lint` lintoval i `public/app/` a `flutter/` (desítky tisíc chyb z `main.dart.js`), proto jsou obě cesty v `ignores` v `eslint.config.js`.
+- F3: R4 ověřeno na Vite dev serveru (`npm run dev`, :3000): `/app/index.html` 200 text/html, `/app/main.dart.js` 200 text/javascript, `/app/` 200 text/html (vrací Flutter `index.html`, directory index funguje), `/app` bez lomítka také 200. Produkční Nitro build (`.output`) se neověřoval, to patří do F13.
+- F3: medium rail je bez labelů (`NavigationRailLabelType.none`) podle tracker řádku testů; popisky zůstávají v sémantice destinací. Pro ikony 5 cílů to může být málo čitelné, případně přepnout na `selected`.
+- F3: `AdaptiveScaffold` přijímá `currentIndex`, `onSelected` a `body` (ne `StatefulNavigationShell`), aby šel testovat bez routeru; napojení je v `router.dart`. Přidán i pomocný `ContentWidth` (max 1080 dp) v `window_class.dart`, zatím nepoužitý.
+- F3: ikony `web/icons/Icon-*.png` (včetně maskable) i `web/favicon.png` jsou kopie `public/logo192.png` / `logo512.png`; maskable varianta nemá safe zone. Ručně v prohlížeči se kostra nekontrolovala (jen HTTP kódy a widget testy).
 - Prostředí: nativní `better-sqlite3` ve WSL je zkompilovaný pro Node 24 (NODE_MODULE_VERSION 137), výchozí `/usr/bin/node` je v22, takže `npm test` pod ním padá (82 testů). Příkazy se pouštěly s `PATH=$HOME/.nvm/versions/node/v24.13.0/bin:$PATH`; nic se nepřebuilovalo.
 
 ---
