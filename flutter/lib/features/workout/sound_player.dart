@@ -1,4 +1,5 @@
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/foundation.dart';
 
 import '../../domain/workout_session.dart';
 
@@ -38,6 +39,14 @@ class SoundPlayer {
 /// One player per sound, so `high` and `complete` can overlap when a workout
 /// ends instead of cutting each other off.
 class AudioplayersBackend implements SoundBackend {
+  AudioplayersBackend({
+    Future<void> Function()? applyContext,
+    bool isWeb = kIsWeb,
+  }) : _applyContext = applyContext ?? _applyDuckingContext,
+       _skipGlobalContext = isWeb;
+
+  final Future<void> Function() _applyContext;
+  final bool _skipGlobalContext;
   final Map<WorkoutSound, AudioPlayer> _players = {};
   bool _configured = false;
 
@@ -49,24 +58,31 @@ class AudioplayersBackend implements SoundBackend {
 
   @override
   Future<void> play(WorkoutSound sound) async {
-    await _configure();
+    await ensureConfigured();
     final player = _players[sound] ??= AudioPlayer();
     await player.stop();
     await player.play(AssetSource(_assets[sound]!));
   }
 
-  // Beeps must not pause the user's music, only dip it.
-  Future<void> _configure() async {
+  // Beeps must not pause the user's music, only dip it. The web plugin has no
+  // global audio context, and touching it fails on a stream that a try/catch
+  // around the call cannot catch.
+  @visibleForTesting
+  Future<void> ensureConfigured() async {
     if (_configured) return;
     _configured = true;
+    if (_skipGlobalContext) return;
     try {
-      await AudioPlayer.global.setAudioContext(
-        AudioContextConfig(focus: AudioContextConfigFocus.duckOthers).build(),
-      );
+      await _applyContext();
     } on Object {
-      // Not supported on every platform (web).
+      // Not supported on every platform.
     }
   }
+
+  static Future<void> _applyDuckingContext() =>
+      AudioPlayer.global.setAudioContext(
+        AudioContextConfig(focus: AudioContextConfigFocus.duckOthers).build(),
+      );
 
   @override
   Future<void> dispose() async {

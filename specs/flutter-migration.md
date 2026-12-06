@@ -977,7 +977,7 @@ flutter analyze && flutter test`, `./scripts/build-flutter-web.sh`. Artefakt `.o
 - [x] F5 ApiClient, TokenStore, AuthService
 - [x] F6 Login, registrace, guard (ruční test na Androidu a v prohlížeči čeká na člověka)
 - [x] F7 Workout timer (ruční test na Androidu a v prohlížeči čeká na člověka)
-- [ ] F8 Videa
+- [x] F8 Videa (ruční test na Androidu a v prohlížeči čeká na člověka)
 - [ ] F9 Nastavení
 - [ ] F10a Admin – seznam plánů
 - [ ] F10b Admin – editor plánu
@@ -1057,6 +1057,12 @@ flutter analyze && flutter test`, `./scripts/build-flutter-web.sh`. Artefakt `.o
 - F7: plány se po úpravě v Adminu na obrazovce Workout samy neobnoví (stav drží `IndexedStack`, `load()` běží jednou při vytvoření). Obnovení po uložení plánu patří do F10; controller má `load()` volatelný opakovaně.
 - F7: netestováno: zvuk (`audioplayers` v testech obalen `SoundBackend`), wakelock, přehrání videa a obnova po zabití aplikace na zařízení; `flutter test` je kryje jen přes fakes. Android build neproběhl (viz F3). Čeká na člověka: ruční průchod plánem „HIIT & Endurance Cardio“ na Androidu a v prohlížeči (pípnutí, obrazovka nezhasne, zabití aplikace uprostřed aktivity a znovuotevření, lightbox s obrázkem i videem, Space).
 - F7: `tool/gen_beeps.dart` je čistý Dart a jeho test běží v `flutter test` (`test/tool/gen_beeps_test.dart`: hlavička WAV, délky, výška tónu, a shoda commitnutých souborů se generátorem). WAV mají 30 914 / 30 914 / 51 202 B; build je dá na `/app/assets/assets/sounds/*.wav` (HTTP 200 proti `npm run dev`).
+- F8: přidané závislosti `youtube_player_iframe ^6.0.2` a `url_launcher ^6.3.3` (podle §4.3). Jediný soubor, který importuje iframe plugin, je `features/videos/youtube_player_view.dart`; `VideosScreen` bere `playerBuilder`, `openUrl` a `loadVideos` jako parametry (v testech stub), produkčně `VideosApi.list` ze `ServicesScope`.
+- F8: mřížka je `SliverGrid` s pevnou výškou dlaždice (`mainAxisExtent` spočtená z šířky a text scale), ne s `childAspectRatio`, aby se karta s víceřádkovým názvem při text scale 1.3 nepřetékala. Název je omezen na 2 řádky. Dva sloupce od 840 dp (expanded), jinak jeden; obsah je v `ContentWidth` (max 1080 dp).
+- F8: mimo výčet plánu přidáno `RefreshIndicator` (tažení dolů znovu načte videa), protože větev drží stav v `IndexedStack` a videa přidaná v Adminu by se jinak neobjevila (stejný důvod jako u plánů ve F7; automatické obnovení po uložení patří do F10). Přehrávač startuje ztlumený, s tlačítkem fullscreen a `autoPlay`; při přehrání dalšího videa se předchozí karta vrátí k náhledu a její controller se zavře.
+- F8: odkaz „YouTube“ používá `launchUrl(..., LaunchMode.externalApplication)` bez `canLaunchUrl`; do `AndroidManifest.xml` se `<queries>` nepřidávaly. Chyba spuštění se tiše ignoruje.
+- F8: netestováno: skutečné přehrání iframe na Androidu (WebView) i na webu, fullscreen a otevření aplikace YouTube/prohlížeče; widget testy kryjí jen stav karet, přepínání přehrávače, odkaz (přes `openUrl`) a responzivitu 360/600/840/1280 dp + text scale 1.3. Android build neproběhl (viz F3).
+- F7 (oprava po ručním ověření na webu): `AudioplayersBackend` na webu (`kIsWeb`) nahlíží do `AudioPlayer.global` vůbec ne; `setAudioContext` na webu posílal chybu do streamu událostí (`MissingPluginException … audioplayers.global/events`), kterou `try/catch` kolem volání nezachytí. Konfigurace je v `ensureConfigured()` (testovatelné přes parametry `applyContext` a `isWeb`).
 - Prostředí: nativní `better-sqlite3` ve WSL je zkompilovaný pro Node 24 (NODE_MODULE_VERSION 137), výchozí `/usr/bin/node` je v22, takže `npm test` pod ním padá (82 testů). Příkazy se pouštěly s `PATH=$HOME/.nvm/versions/node/v24.13.0/bin:$PATH`; nic se nepřebuilovalo.
 
 ---

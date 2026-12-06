@@ -494,6 +494,42 @@ void main() {
     });
   });
 
+  group('AudioplayersBackend', () {
+    test('skips the global audio context on the web', () async {
+      var applied = 0;
+      final backend = AudioplayersBackend(
+        applyContext: () async => applied++,
+        isWeb: true,
+      );
+
+      await backend.ensureConfigured();
+
+      expect(applied, 0);
+    });
+
+    test('applies the audio context once elsewhere', () async {
+      var applied = 0;
+      final backend = AudioplayersBackend(
+        applyContext: () async => applied++,
+        isWeb: false,
+      );
+
+      await backend.ensureConfigured();
+      await backend.ensureConfigured();
+
+      expect(applied, 1);
+    });
+
+    test('survives a failing audio context', () async {
+      final backend = AudioplayersBackend(
+        applyContext: () async => throw StateError('no context'),
+        isWeb: false,
+      );
+
+      await expectLater(backend.ensureConfigured(), completes);
+    });
+  });
+
   group('SoundPlayer', () {
     test('does nothing while disabled', () async {
       final backend = RecordingSoundBackend();
