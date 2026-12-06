@@ -971,7 +971,7 @@ flutter analyze && flutter test`, `./scripts/build-flutter-web.sh`. Artefakt `.o
 
 - [ ] F0 Toolchain a rozhodnutí D15–D17 👤
 - [x] F1 Auth service + `/api/v1/auth/*` + `getRequestUser`
-- [ ] F2 Datové `/api/v1/*` + bearer v existujících endpointech
+- [x] F2 Datové `/api/v1/*` + bearer v existujících endpointech
 - [ ] F3 Flutter kostra, téma, navigace, build skript
 - [ ] F4 Doména + testy parity
 - [ ] F5 ApiClient, TokenStore, AuthService
@@ -1009,6 +1009,12 @@ flutter analyze && flutter test`, `./scripts/build-flutter-web.sh`. Artefakt `.o
 - F1: hlavička `Authorization: Bearer tap_…` se ignoruje (jako by chyběla), takže request padá do cookie větve; `isInvalidBearer` je pro ni `false`.
 - F1: cookie transport kontroluje `Origin` i u `register`, `login`, `refresh` a `logout` (u tokenového transportu ne). Logout bez `refreshToken` v těle se bere jako cookie režim.
 - F1: ruční kontrola React loginu v prohlížeči neproběhla (bez prohlížeče); `src/server/auth.ts` ani React UI se nezměnily. Smoke test přes curl prošel (token i cookie transport, reuse = 401).
+- F2: handlery `/api/v1` jsou ve `src/api/v1/{plans,videos,api-tokens,chat-models}.ts`, pomocné funkce pro testy v `src/api/v1/test-helpers.ts` (není testovací soubor).
+- F2: `DELETE /api/v1/plans/:planId` nejdřív ověří vlastnictví přes `getById`, protože `repo.remove` neznámé id tiše ignoruje; cizí nebo neexistující plán dá 404.
+- F2: `DELETE /api/v1/videos/:videoId` a `DELETE /api/v1/api-tokens/:tokenId` vrací vždy 200 `{ id }` (repozitáře neexistující záznam ignorují, plán u nich 404 nepožaduje).
+- F2: test bearer přístupu k `/uploads/:filename` je `src/routes/-uploads.test.ts` (včetně Range a 401 pro neplatný bearer).
+- F2: ruční průchod React UI (`/`, `/admin`, `/videos`, `/assistant`, `/settings`) neproběhl (bez prohlížeče); pokrývají ho nezměněné existující testy a cookie smoke test přes curl. `src/routeTree.gen.ts` přegenerován `npm run generate-routes`.
+- F2: ve vývojovém serveru (Vite) se existující soubory z `uploads/` servírují staticky bez auth, takže curl na `/uploads/<soubor>` tam vrací 200 i bez tokenu. Produkční build (`node .output/server/index.mjs`, nutný `JWT_SECRET`) to ověřil správně: bearer 200, bez tokenu a s neplatným bearerem 401. Bylo tak i před F2.
 - Prostředí: nativní `better-sqlite3` ve WSL je zkompilovaný pro Node 24 (NODE_MODULE_VERSION 137), výchozí `/usr/bin/node` je v22, takže `npm test` pod ním padá (82 testů). Příkazy se pouštěly s `PATH=$HOME/.nvm/versions/node/v24.13.0/bin:$PATH`; nic se nepřebuilovalo.
 
 ---

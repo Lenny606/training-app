@@ -20,8 +20,8 @@ export const Route = createFileRoute('/api/chat')({
       // the conversation after a page reload.
       // ------------------------------------------------------------------
       GET: async ({ request }) => {
-        const { getSessionUser } = await import('../auth/session')
-        const user = await getSessionUser()
+        const { getRequestUser } = await import('../auth/request-user')
+        const user = (await getRequestUser(request))?.user
         if (!user) {
           return new Response('Authentication required.', { status: 401 })
         }
@@ -66,8 +66,8 @@ export const Route = createFileRoute('/api/chat')({
       // (the client sends the full conversation it hydrated via GET).
       // ------------------------------------------------------------------
       POST: async ({ request }) => {
-        const { getSessionUser } = await import('../auth/session')
-        const user = await getSessionUser()
+        const { getRequestUser } = await import('../auth/request-user')
+        const user = (await getRequestUser(request))?.user
         if (!user) {
           return new Response('Authentication required.', { status: 401 })
         }

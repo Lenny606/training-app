@@ -84,3 +84,152 @@ Content-Type: application/json
 Origin: https://evil.example
 
 { "email": "{{email}}", "password": "{{password}}", "transport": "cookie" }
+
+### Plans
+
+### List plans (the three default plans after registration)
+# @name listPlans
+GET {{host}}/api/v1/plans
+Authorization: Bearer {{accessToken}}
+
+###
+
+@planId = {{listPlans.response.body.plans[0].id}}
+
+### Create plan
+# @name createdPlan
+POST {{host}}/api/v1/plans
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Smoke plan",
+  "description": "Created from api-v1.http",
+  "daysPerWeek": 3,
+  "activities": [
+    { "name": "Squats", "type": "exercise", "duration": 60, "sets": 3, "reps": "10" },
+    { "name": "Rest", "type": "rest" }
+  ]
+}
+
+###
+
+@newPlanId = {{createdPlan.response.body.plan.id}}
+
+### Get plan
+GET {{host}}/api/v1/plans/{{newPlanId}}
+Authorization: Bearer {{accessToken}}
+
+### Patch plan (activities without duration get 120 s)
+PATCH {{host}}/api/v1/plans/{{newPlanId}}
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{ "name": "Smoke plan (renamed)", "activities": [{ "name": "Stretch", "type": "learning" }] }
+
+### Invalid plan -> 400 with issues
+POST {{host}}/api/v1/plans
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{ "name": "", "daysPerWeek": 9, "activities": [] }
+
+### Reorder plans
+POST {{host}}/api/v1/plans/reorder
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{ "orderedIds": ["{{newPlanId}}", "{{planId}}"] }
+
+### Delete plan
+DELETE {{host}}/api/v1/plans/{{newPlanId}}
+Authorization: Bearer {{accessToken}}
+
+### Videos
+
+### List videos
+GET {{host}}/api/v1/videos
+Authorization: Bearer {{accessToken}}
+
+### Create video
+# @name createdVideo
+POST {{host}}/api/v1/videos
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{ "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ", "title": "Smoke video" }
+
+###
+
+@videoId = {{createdVideo.response.body.video.id}}
+
+### Create video with a non-YouTube URL -> 400
+POST {{host}}/api/v1/videos
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{ "url": "https://example.com/video", "title": "Nope" }
+
+### Patch video
+PATCH {{host}}/api/v1/videos/{{videoId}}
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{ "title": "Smoke video (renamed)" }
+
+### Delete video
+DELETE {{host}}/api/v1/videos/{{videoId}}
+Authorization: Bearer {{accessToken}}
+
+### API tokens
+
+### List API tokens (plaintext is never returned here)
+GET {{host}}/api/v1/api-tokens
+Authorization: Bearer {{accessToken}}
+
+### Create API token (plaintext only in this response)
+# @name createdApiToken
+POST {{host}}/api/v1/api-tokens
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{ "name": "Smoke token" }
+
+###
+
+@apiTokenId = {{createdApiToken.response.body.id}}
+
+### Revoke API token
+DELETE {{host}}/api/v1/api-tokens/{{apiTokenId}}
+Authorization: Bearer {{accessToken}}
+
+### Upload (multipart; point the path at any small image)
+# @name uploaded
+POST {{host}}/api/upload
+Authorization: Bearer {{accessToken}}
+Content-Type: multipart/form-data; boundary=----smoke
+
+------smoke
+Content-Disposition: form-data; name="file"; filename="pixel.png"
+Content-Type: image/png
+
+< ./pixel.png
+------smoke--
+
+###
+
+@fileName = {{uploaded.response.body.fileName}}
+
+### Fetch the uploaded file with a bearer
+GET {{host}}/uploads/{{fileName}}
+Authorization: Bearer {{accessToken}}
+
+### Chat
+
+### List chat sessions
+GET {{host}}/api/chat/sessions
+Authorization: Bearer {{accessToken}}
+
+### List chat models
+GET {{host}}/api/v1/chat/models
+Authorization: Bearer {{accessToken}}

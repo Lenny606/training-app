@@ -7,9 +7,9 @@ import { createFileRoute } from '@tanstack/react-router'
 export const Route = createFileRoute('/api/chat/sessions')({
   server: {
     handlers: {
-      GET: async () => {
-        const { getSessionUser } = await import('../auth/session')
-        const user = await getSessionUser()
+      GET: async ({ request }) => {
+        const { getRequestUser } = await import('../auth/request-user')
+        const user = (await getRequestUser(request))?.user
         if (!user) {
           return new Response('Authentication required.', { status: 401 })
         }
