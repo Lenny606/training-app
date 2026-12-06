@@ -970,7 +970,7 @@ flutter analyze && flutter test`, `./scripts/build-flutter-web.sh`. Artefakt `.o
 ## 11. Tracker
 
 - [ ] F0 Toolchain a rozhodnutí D15–D17 👤
-- [ ] F1 Auth service + `/api/v1/auth/*` + `getRequestUser`
+- [x] F1 Auth service + `/api/v1/auth/*` + `getRequestUser`
 - [ ] F2 Datové `/api/v1/*` + bearer v existujících endpointech
 - [ ] F3 Flutter kostra, téma, navigace, build skript
 - [ ] F4 Doména + testy parity
@@ -1004,7 +1004,12 @@ flutter analyze && flutter test`, `./scripts/build-flutter-web.sh`. Artefakt `.o
 
 **Odchylky od plánu**
 
-- (zatím žádné)
+- F1: testy `getRequestUser` jsou v samostatném `src/auth/request-user.test.ts` (ne v `auth.test.ts`); CSRF testy jsou v `src/api/v1/auth.test.ts`.
+- F1: `src/api/v1/http.ts` navíc exportuje `ApiError`, `safely(run)` a `requireSameOrigin(request)`; `mapError` zná i `AuthError` a `ApiError`.
+- F1: hlavička `Authorization: Bearer tap_…` se ignoruje (jako by chyběla), takže request padá do cookie větve; `isInvalidBearer` je pro ni `false`.
+- F1: cookie transport kontroluje `Origin` i u `register`, `login`, `refresh` a `logout` (u tokenového transportu ne). Logout bez `refreshToken` v těle se bere jako cookie režim.
+- F1: ruční kontrola React loginu v prohlížeči neproběhla (bez prohlížeče); `src/server/auth.ts` ani React UI se nezměnily. Smoke test přes curl prošel (token i cookie transport, reuse = 401).
+- Prostředí: nativní `better-sqlite3` ve WSL je zkompilovaný pro Node 24 (NODE_MODULE_VERSION 137), výchozí `/usr/bin/node` je v22, takže `npm test` pod ním padá (82 testů). Příkazy se pouštěly s `PATH=$HOME/.nvm/versions/node/v24.13.0/bin:$PATH`; nic se nepřebuilovalo.
 
 ---
 

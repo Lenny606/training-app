@@ -1,0 +1,86 @@
+# REST client file for /api/v1 (VS Code REST Client / JetBrains HTTP Client).
+# Start the dev server first: npm run dev (port 3000).
+
+@host = http://localhost:3000
+@email = http-smoke@example.test
+@password = correct-horse-battery
+
+### Auth
+
+### Register (token transport, mobile)
+# @name registerToken
+POST {{host}}/api/v1/auth/register
+Content-Type: application/json
+
+{ "email": "{{email}}", "password": "{{password}}", "transport": "token" }
+
+###
+
+@accessToken = {{registerToken.response.body.accessToken}}
+@refreshToken = {{registerToken.response.body.refreshToken}}
+
+### Register (cookie transport, web) - Origin must match Host when sent
+POST {{host}}/api/v1/auth/register
+Content-Type: application/json
+Origin: {{host}}
+
+{ "email": "cookie-{{email}}", "password": "{{password}}", "transport": "cookie" }
+
+### Login (token transport)
+# @name loginToken
+POST {{host}}/api/v1/auth/login
+Content-Type: application/json
+
+{ "email": "{{email}}", "password": "{{password}}", "transport": "token" }
+
+### Login (cookie transport)
+POST {{host}}/api/v1/auth/login
+Content-Type: application/json
+Origin: {{host}}
+
+{ "email": "{{email}}", "password": "{{password}}", "transport": "cookie" }
+
+### Current user (bearer)
+GET {{host}}/api/v1/me
+Authorization: Bearer {{accessToken}}
+
+### Current user without auth -> 401
+GET {{host}}/api/v1/me
+
+### Current user with a bad bearer -> 401 + WWW-Authenticate invalid_token
+GET {{host}}/api/v1/me
+Authorization: Bearer not-a-jwt
+
+### Refresh (token transport) - rotates; the old refresh token then triggers reuse detection
+# @name refreshReq
+POST {{host}}/api/v1/auth/refresh
+Content-Type: application/json
+
+{ "transport": "token", "refreshToken": "{{refreshToken}}" }
+
+### Refresh (cookie transport)
+POST {{host}}/api/v1/auth/refresh
+Content-Type: application/json
+Origin: {{host}}
+
+{ "transport": "cookie" }
+
+### Logout (token transport)
+POST {{host}}/api/v1/auth/logout
+Content-Type: application/json
+
+{ "refreshToken": "{{refreshToken}}" }
+
+### Logout (cookie transport)
+POST {{host}}/api/v1/auth/logout
+Content-Type: application/json
+Origin: {{host}}
+
+{}
+
+### Cookie login from a foreign origin -> 403
+POST {{host}}/api/v1/auth/login
+Content-Type: application/json
+Origin: https://evil.example
+
+{ "email": "{{email}}", "password": "{{password}}", "transport": "cookie" }

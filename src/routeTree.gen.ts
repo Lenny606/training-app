@@ -23,7 +23,12 @@ import { Route as AuthenticatedVideosRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedAssistantRouteImport } from './routes/_authenticated/assistant'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as ApiV1MeRouteImport } from './routes/api.v1.me'
 import { Route as ApiChatSessionsRouteImport } from './routes/api.chat.sessions'
+import { Route as ApiV1AuthRegisterRouteImport } from './routes/api.v1.auth.register'
+import { Route as ApiV1AuthRefreshRouteImport } from './routes/api.v1.auth.refresh'
+import { Route as ApiV1AuthLogoutRouteImport } from './routes/api.v1.auth.logout'
+import { Route as ApiV1AuthLoginRouteImport } from './routes/api.v1.auth.login'
 import { Route as ApiChatSessionsSessionIdRouteImport } from './routes/api.chat.sessions.$sessionId'
 
 const RegisterRoute = RegisterRouteImport.update({
@@ -95,10 +100,35 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const ApiV1MeRoute = ApiV1MeRouteImport.update({
+  id: '/api/v1/me',
+  path: '/api/v1/me',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiChatSessionsRoute = ApiChatSessionsRouteImport.update({
   id: '/sessions',
   path: '/sessions',
   getParentRoute: () => ApiChatRoute,
+} as any)
+const ApiV1AuthRegisterRoute = ApiV1AuthRegisterRouteImport.update({
+  id: '/api/v1/auth/register',
+  path: '/api/v1/auth/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiV1AuthRefreshRoute = ApiV1AuthRefreshRouteImport.update({
+  id: '/api/v1/auth/refresh',
+  path: '/api/v1/auth/refresh',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiV1AuthLogoutRoute = ApiV1AuthLogoutRouteImport.update({
+  id: '/api/v1/auth/logout',
+  path: '/api/v1/auth/logout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiV1AuthLoginRoute = ApiV1AuthLoginRouteImport.update({
+  id: '/api/v1/auth/login',
+  path: '/api/v1/auth/login',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiChatSessionsSessionIdRoute =
   ApiChatSessionsSessionIdRouteImport.update({
@@ -122,7 +152,12 @@ export interface FileRoutesByFullPath {
   '/api/upload': typeof ApiUploadRoute
   '/uploads/$filename': typeof UploadsFilenameRoute
   '/api/chat/sessions': typeof ApiChatSessionsRouteWithChildren
+  '/api/v1/me': typeof ApiV1MeRoute
   '/api/chat/sessions/$sessionId': typeof ApiChatSessionsSessionIdRoute
+  '/api/v1/auth/login': typeof ApiV1AuthLoginRoute
+  '/api/v1/auth/logout': typeof ApiV1AuthLogoutRoute
+  '/api/v1/auth/refresh': typeof ApiV1AuthRefreshRoute
+  '/api/v1/auth/register': typeof ApiV1AuthRegisterRoute
 }
 export interface FileRoutesByTo {
   '/about': typeof AboutRoute
@@ -139,7 +174,12 @@ export interface FileRoutesByTo {
   '/uploads/$filename': typeof UploadsFilenameRoute
   '/': typeof AuthenticatedIndexRoute
   '/api/chat/sessions': typeof ApiChatSessionsRouteWithChildren
+  '/api/v1/me': typeof ApiV1MeRoute
   '/api/chat/sessions/$sessionId': typeof ApiChatSessionsSessionIdRoute
+  '/api/v1/auth/login': typeof ApiV1AuthLoginRoute
+  '/api/v1/auth/logout': typeof ApiV1AuthLogoutRoute
+  '/api/v1/auth/refresh': typeof ApiV1AuthRefreshRoute
+  '/api/v1/auth/register': typeof ApiV1AuthRegisterRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -158,7 +198,12 @@ export interface FileRoutesById {
   '/uploads/$filename': typeof UploadsFilenameRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/api/chat/sessions': typeof ApiChatSessionsRouteWithChildren
+  '/api/v1/me': typeof ApiV1MeRoute
   '/api/chat/sessions/$sessionId': typeof ApiChatSessionsSessionIdRoute
+  '/api/v1/auth/login': typeof ApiV1AuthLoginRoute
+  '/api/v1/auth/logout': typeof ApiV1AuthLogoutRoute
+  '/api/v1/auth/refresh': typeof ApiV1AuthRefreshRoute
+  '/api/v1/auth/register': typeof ApiV1AuthRegisterRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -177,7 +222,12 @@ export interface FileRouteTypes {
     | '/api/upload'
     | '/uploads/$filename'
     | '/api/chat/sessions'
+    | '/api/v1/me'
     | '/api/chat/sessions/$sessionId'
+    | '/api/v1/auth/login'
+    | '/api/v1/auth/logout'
+    | '/api/v1/auth/refresh'
+    | '/api/v1/auth/register'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/about'
@@ -194,7 +244,12 @@ export interface FileRouteTypes {
     | '/uploads/$filename'
     | '/'
     | '/api/chat/sessions'
+    | '/api/v1/me'
     | '/api/chat/sessions/$sessionId'
+    | '/api/v1/auth/login'
+    | '/api/v1/auth/logout'
+    | '/api/v1/auth/refresh'
+    | '/api/v1/auth/register'
   id:
     | '__root__'
     | '/_authenticated'
@@ -212,7 +267,12 @@ export interface FileRouteTypes {
     | '/uploads/$filename'
     | '/_authenticated/'
     | '/api/chat/sessions'
+    | '/api/v1/me'
     | '/api/chat/sessions/$sessionId'
+    | '/api/v1/auth/login'
+    | '/api/v1/auth/logout'
+    | '/api/v1/auth/refresh'
+    | '/api/v1/auth/register'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -225,6 +285,11 @@ export interface RootRouteChildren {
   ApiMcpRoute: typeof ApiMcpRoute
   ApiUploadRoute: typeof ApiUploadRoute
   UploadsFilenameRoute: typeof UploadsFilenameRoute
+  ApiV1MeRoute: typeof ApiV1MeRoute
+  ApiV1AuthLoginRoute: typeof ApiV1AuthLoginRoute
+  ApiV1AuthLogoutRoute: typeof ApiV1AuthLogoutRoute
+  ApiV1AuthRefreshRoute: typeof ApiV1AuthRefreshRoute
+  ApiV1AuthRegisterRoute: typeof ApiV1AuthRegisterRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -327,12 +392,47 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/api/v1/me': {
+      id: '/api/v1/me'
+      path: '/api/v1/me'
+      fullPath: '/api/v1/me'
+      preLoaderRoute: typeof ApiV1MeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/chat/sessions': {
       id: '/api/chat/sessions'
       path: '/sessions'
       fullPath: '/api/chat/sessions'
       preLoaderRoute: typeof ApiChatSessionsRouteImport
       parentRoute: typeof ApiChatRoute
+    }
+    '/api/v1/auth/register': {
+      id: '/api/v1/auth/register'
+      path: '/api/v1/auth/register'
+      fullPath: '/api/v1/auth/register'
+      preLoaderRoute: typeof ApiV1AuthRegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/v1/auth/refresh': {
+      id: '/api/v1/auth/refresh'
+      path: '/api/v1/auth/refresh'
+      fullPath: '/api/v1/auth/refresh'
+      preLoaderRoute: typeof ApiV1AuthRefreshRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/v1/auth/logout': {
+      id: '/api/v1/auth/logout'
+      path: '/api/v1/auth/logout'
+      fullPath: '/api/v1/auth/logout'
+      preLoaderRoute: typeof ApiV1AuthLogoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/v1/auth/login': {
+      id: '/api/v1/auth/login'
+      path: '/api/v1/auth/login'
+      fullPath: '/api/v1/auth/login'
+      preLoaderRoute: typeof ApiV1AuthLoginRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/chat/sessions/$sessionId': {
       id: '/api/chat/sessions/$sessionId'
@@ -397,6 +497,11 @@ const rootRouteChildren: RootRouteChildren = {
   ApiMcpRoute: ApiMcpRoute,
   ApiUploadRoute: ApiUploadRoute,
   UploadsFilenameRoute: UploadsFilenameRoute,
+  ApiV1MeRoute: ApiV1MeRoute,
+  ApiV1AuthLoginRoute: ApiV1AuthLoginRoute,
+  ApiV1AuthLogoutRoute: ApiV1AuthLogoutRoute,
+  ApiV1AuthRefreshRoute: ApiV1AuthRefreshRoute,
+  ApiV1AuthRegisterRoute: ApiV1AuthRegisterRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
