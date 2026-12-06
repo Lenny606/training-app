@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'data/auth_service.dart';
 import 'features/auth/login_screen.dart';
 import 'features/auth/register_screen.dart';
+import 'features/workout/workout_screen.dart';
 import 'widgets/adaptive_scaffold.dart';
 
 const splashPath = '/splash';
@@ -136,10 +137,14 @@ GoRouter buildRouter(AuthService auth) {
               routes: [
                 GoRoute(
                   path: d.path,
-                  builder: (context, state) => _PlaceholderScreen(
-                    d.label,
-                    onSignOut: d.path == '/settings' ? auth.logout : null,
-                  ),
+                  builder: (context, state) => d.path == '/'
+                      ? WorkoutScreen(
+                          planParam: state.uri.queryParameters['plan'],
+                        )
+                      : _PlaceholderScreen(
+                          d.label,
+                          onSignOut: d.path == '/settings' ? auth.logout : null,
+                        ),
                 ),
               ],
             ),

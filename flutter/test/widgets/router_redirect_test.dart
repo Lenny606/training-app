@@ -1,5 +1,6 @@
 import 'package:apex/data/auth_service.dart';
 import 'package:apex/router.dart';
+import 'package:apex/widgets/services_scope.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -144,7 +145,13 @@ void main() {
       tester.view.physicalSize = Size(width, 900);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
-      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      final services = await signedInServices(tester);
+      await tester.pumpWidget(
+        ServicesScope(
+          services: services,
+          child: MaterialApp.router(routerConfig: router),
+        ),
+      );
     }
 
     testWidgets('unknown shows the splash and settles once known', (
