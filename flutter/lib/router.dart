@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'data/auth_service.dart';
 import 'features/auth/login_screen.dart';
 import 'features/auth/register_screen.dart';
+import 'features/settings/settings_screen.dart';
 import 'features/videos/videos_screen.dart';
 import 'features/workout/workout_screen.dart';
 import 'widgets/adaptive_scaffold.dart';
@@ -75,25 +76,13 @@ class _SplashScreen extends StatelessWidget {
 }
 
 class _PlaceholderScreen extends StatelessWidget {
-  const _PlaceholderScreen(this.title, {this.onSignOut});
+  const _PlaceholderScreen(this.title);
 
   final String title;
-  final VoidCallback? onSignOut;
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(title),
-          if (onSignOut != null) ...[
-            const SizedBox(height: 16),
-            OutlinedButton(onPressed: onSignOut, child: const Text('Sign out')),
-          ],
-        ],
-      ),
-    );
+    return Center(child: Text(title));
   }
 }
 
@@ -144,10 +133,9 @@ GoRouter buildRouter(AuthService auth) {
                         )
                       : d.path == '/videos'
                       ? const VideosScreen()
-                      : _PlaceholderScreen(
-                          d.label,
-                          onSignOut: d.path == '/settings' ? auth.logout : null,
-                        ),
+                      : d.path == '/settings'
+                      ? SettingsScreen(onSignOut: auth.logout)
+                      : _PlaceholderScreen(d.label),
                 ),
               ],
             ),

@@ -89,13 +89,7 @@ void main() {
       await tester.tap(find.text('Settings'));
       await tester.pumpAndSettle();
       expect(find.byType(NavigationBar), findsOneWidget);
-      expect(
-        find.descendant(
-          of: find.byType(Center),
-          matching: find.text('Settings'),
-        ),
-        findsOneWidget,
-      );
+      expect(find.text('API tokens'), findsOneWidget);
       expect(find.text('Sign out'), findsOneWidget);
     });
   });

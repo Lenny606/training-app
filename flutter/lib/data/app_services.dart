@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
+import '../theme_controller.dart';
 import 'api_client.dart';
 import 'api_tokens_api.dart';
 import 'auth_service.dart';
@@ -22,6 +23,7 @@ class AppServices {
     required this.videos,
     required this.apiTokens,
     required this.chat,
+    required this.theme,
   });
 
   final ConnectivityState connectivity;
@@ -32,6 +34,7 @@ class AppServices {
   final VideosApi videos;
   final ApiTokensApi apiTokens;
   final ChatApi chat;
+  final ThemeController theme;
 
   static Future<AppServices> create({
     http.Client? client,
@@ -66,6 +69,7 @@ class AppServices {
       videos: VideosApi(api),
       apiTokens: ApiTokensApi(api),
       chat: ChatApi(api),
+      theme: ThemeController(store),
     );
   }
 }

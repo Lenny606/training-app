@@ -7,13 +7,8 @@ import 'theme.dart';
 import 'widgets/services_scope.dart';
 
 class ApexApp extends StatefulWidget {
-  const ApexApp({
-    super.key,
-    required this.services,
-    this.themeMode = ThemeMode.system,
-  });
+  const ApexApp({super.key, required this.services});
 
-  final ThemeMode themeMode;
   final AppServices services;
 
   @override
@@ -33,12 +28,15 @@ class _ApexAppState extends State<ApexApp> {
   Widget build(BuildContext context) {
     return ServicesScope(
       services: widget.services,
-      child: MaterialApp.router(
-        title: 'Apex',
-        theme: lightTheme(),
-        darkTheme: darkTheme(),
-        themeMode: widget.themeMode,
-        routerConfig: _router,
+      child: ListenableBuilder(
+        listenable: widget.services.theme,
+        builder: (context, _) => MaterialApp.router(
+          title: 'Apex',
+          theme: lightTheme(),
+          darkTheme: darkTheme(),
+          themeMode: widget.services.theme.mode,
+          routerConfig: _router,
+        ),
       ),
     );
   }
