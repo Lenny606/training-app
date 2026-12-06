@@ -975,7 +975,7 @@ flutter analyze && flutter test`, `./scripts/build-flutter-web.sh`. Artefakt `.o
 - [x] F3 Flutter kostra, téma, navigace, build skript
 - [x] F4 Doména + testy parity
 - [x] F5 ApiClient, TokenStore, AuthService
-- [ ] F6 Login, registrace, guard
+- [x] F6 Login, registrace, guard (ruční test na Androidu a v prohlížeči čeká na člověka)
 - [ ] F7 Workout timer
 - [ ] F8 Videa
 - [ ] F9 Nastavení
@@ -1035,6 +1035,15 @@ flutter analyze && flutter test`, `./scripts/build-flutter-web.sh`. Artefakt `.o
 - F5: `bootstrap()` při síťové nebo serverové chybě skončí jako `signedOut`, ale refresh token ve `TokenStore` zůstane, takže další start session obnoví. Offline start s platnou session (místo odhlášení použít cache) řeší až F12.
 - F5: přidáno mimo výčet plánu: `AppServices` (`data/app_services.dart`, sestavení grafu služeb), `ApexApp(services:)` jako zatím nepoužitý volitelný parametr a `bootstrap()` spuštěný v `main()` bez `await`; placeholder obrazovky ani router se nezměnily, napojení na UI je F6. `LocalStore` je typovaný (`PlansCache`, `PersistedSession`) a navíc má `clearUserData()` pro odhlášení.
 - F5: dev smoke test proti `npm run dev` proběhl přes dočasný `flutter test` (ne `dart run`, `ApiClient` importuje `package:flutter/foundation.dart` kvůli `kIsWeb`/`debugPrint`, a ten pod čistým Dartem nejde): registrace tokenovým transportem, plány, modely, refresh vynucený špatným access tokenem (v2 i plain text 401 na `/api/chat/sessions`), logout. Soubor není commitnutý. Android build neproběhl (viz F3).
+- F6: `ApexApp(services:)` je teď povinný (ne volitelný) a `buildRouter(AuthService)` bere službu jako parametr; `AppServices` se obrazovkám předává přes malý `InheritedWidget` `ServicesScope` (`widgets/services_scope.dart`), login a register dostávají `AuthService` v konstruktoru. Změna v `data/` žádná.
+- F6: logika redirectu je čistá funkce `authRedirect` v `router.dart` (+ `safeRedirectTarget`). Stav `unknown` přesměruje na `/splash?from=<původní poloha>`, takže se po zjištění stavu obnoví i deep link (`/?plan=…`). `redirect` se přijme jen jako cesta začínající `/` bez `//`, zpětného lomítka, řídicích znaků a schématu/hostitele; jinak se použije `/`. Odmítnutý je i `redirect` mířící zpět na `/login`, `/register` nebo `/splash` (smyčka).
+- F6: u kořene `/` se `redirect` do loginu nepřidává (`/login`, ne `/login?redirect=%2F`). Odkazy mezi loginem a registrací `redirect` přenášejí (React ho u registrace ignoruje).
+- F6: po úspěšném přihlášení formulář nenavigují, přesměruje ho `refreshListenable` v routeru. Po ručním odhlášení vede redirect na `/login?redirect=<poslední cesta>`, takže další přihlášení vrátí na ni.
+- F6: odhlášení je v `NavigationRail.trailing` (medium: ikona s tooltipem, expanded: `TextButton.icon`), parametr `AdaptiveScaffold.onSignOut`. Placeholder Settings má dočasně tlačítko „Sign out“, aby šlo odhlásit i na compact; F9 ho nahradí skutečnou obrazovkou Nastavení.
+- F6: validace e-mailu je jednoduchý regex (`něco@něco.něco`, ořezané mezery) a platí i u přihlášení; server dál validuje přes zod. Heslo se u přihlášení kontroluje jen na neprázdnost, u registrace ≥ 8. Při odesílání jsou pole `readOnly` (ne `enabled: false`), aby neztratila fokus.
+- F6: síťová chyba při přihlášení (`NetworkException`) ukáže „Could not reach the server. Check your connection and try again.“ a nic nemaže. Offline start s uloženým refresh tokenem: `bootstrap()` dál končí jako `signedOut` a uživatel uvidí login; token v `TokenStore` zůstane, ale hláška o tom, že session jen nešlo ověřit, tam není (žádný údaj v `AuthService` by ji nesl). Řeší F12 spolu s použitím cache.
+- F6: testovací pomocníci `test/helpers/fake_auth.dart` (`FakeAuth` pro router a obrazovky, `signedInServices` s reálnými službami nad `MockClient`); existující testy shellu v `adaptive_scaffold_test.dart` používají `signedInServices`.
+- F6: neověřeno: ruční registrace, odhlášení a přihlášení na Androidu (emulátor, `android-dev.json`) i v prohlížeči (`/app/index.html`) a přetrvání session po restartu (Android: refresh token, web: cookie). Ověřeno jen widget testy a HTTP kódy (`/app/index.html`, `/app/main.dart.js` = 200) proti `npm run dev`.
 - Prostředí: nativní `better-sqlite3` ve WSL je zkompilovaný pro Node 24 (NODE_MODULE_VERSION 137), výchozí `/usr/bin/node` je v22, takže `npm test` pod ním padá (82 testů). Příkazy se pouštěly s `PATH=$HOME/.nvm/versions/node/v24.13.0/bin:$PATH`; nic se nepřebuilovalo.
 
 ---

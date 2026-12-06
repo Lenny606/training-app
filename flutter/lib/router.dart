@@ -1,21 +1,125 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'data/auth_service.dart';
+import 'features/auth/login_screen.dart';
+import 'features/auth/register_screen.dart';
 import 'widgets/adaptive_scaffold.dart';
 
-class _PlaceholderScreen extends StatelessWidget {
-  const _PlaceholderScreen(this.title);
+const splashPath = '/splash';
+const loginPath = '/login';
+const registerPath = '/register';
 
-  final String title;
+bool _isAuthPath(String path) => path == loginPath || path == registerPath;
 
-  @override
-  Widget build(BuildContext context) => Center(child: Text(title));
+/// Accepts only in-app paths. `//host` and `/\host` are read by browsers as
+/// absolute URLs, so they would turn `redirect` into an open redirect.
+String? safeRedirectTarget(String? raw) {
+  if (raw == null || !raw.startsWith('/') || raw.startsWith('//')) return null;
+  if (raw.contains(r'\') || raw.codeUnits.any((c) => c < 0x20 || c == 0x7f)) {
+    return null;
+  }
+  final uri = Uri.tryParse(raw);
+  if (uri == null || uri.hasScheme || uri.hasAuthority) return null;
+  return raw;
 }
 
-GoRouter buildRouter() {
+/// Returns the location to redirect to, or `null` to stay on [location].
+String? authRedirect({required AuthStatus status, required Uri location}) {
+  final path = location.path;
+  final isSplash = path == splashPath;
+  final carried = safeRedirectTarget(
+    location.queryParameters[isSplash ? 'from' : 'redirect'],
+  );
+
+  switch (status) {
+    case AuthStatus.unknown:
+      if (isSplash) return null;
+      return Uri(
+        path: splashPath,
+        queryParameters: {'from': location.toString()},
+      ).toString();
+    case AuthStatus.signedOut:
+      if (_isAuthPath(path)) return null;
+      final target = isSplash ? carried : location.toString();
+      if (target != null && _isAuthPath(Uri.parse(target).path)) return target;
+      if (target == null || target == '/') return loginPath;
+      return Uri(
+        path: loginPath,
+        queryParameters: {'redirect': target},
+      ).toString();
+    case AuthStatus.signedIn:
+      if (!_isAuthPath(path) && !isSplash) return null;
+      if (carried == null) return '/';
+      final carriedPath = Uri.parse(carried).path;
+      return _isAuthPath(carriedPath) || carriedPath == splashPath
+          ? '/'
+          : carried;
+  }
+}
+
+String _withRedirect(String path, GoRouterState state) {
+  final redirect = safeRedirectTarget(state.uri.queryParameters['redirect']);
+  if (redirect == null) return path;
+  return Uri(path: path, queryParameters: {'redirect': redirect}).toString();
+}
+
+class _SplashScreen extends StatelessWidget {
+  const _SplashScreen();
+
+  @override
+  Widget build(BuildContext context) =>
+      const Scaffold(body: Center(child: CircularProgressIndicator()));
+}
+
+class _PlaceholderScreen extends StatelessWidget {
+  const _PlaceholderScreen(this.title, {this.onSignOut});
+
+  final String title;
+  final VoidCallback? onSignOut;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(title),
+          if (onSignOut != null) ...[
+            const SizedBox(height: 16),
+            OutlinedButton(onPressed: onSignOut, child: const Text('Sign out')),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+GoRouter buildRouter(AuthService auth) {
   return GoRouter(
     initialLocation: '/',
+    refreshListenable: auth,
+    redirect: (context, state) =>
+        authRedirect(status: auth.status, location: state.uri),
     routes: [
+      GoRoute(
+        path: splashPath,
+        builder: (context, state) => const _SplashScreen(),
+      ),
+      GoRoute(
+        path: loginPath,
+        builder: (context, state) => LoginScreen(
+          auth: auth,
+          onShowRegister: () => context.go(_withRedirect(registerPath, state)),
+        ),
+      ),
+      GoRoute(
+        path: registerPath,
+        builder: (context, state) => RegisterScreen(
+          auth: auth,
+          onShowLogin: () => context.go(_withRedirect(loginPath, state)),
+        ),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AdaptiveScaffold(
           currentIndex: shell.currentIndex,
@@ -23,6 +127,7 @@ GoRouter buildRouter() {
             index,
             initialLocation: index == shell.currentIndex,
           ),
+          onSignOut: auth.logout,
           body: shell,
         ),
         branches: [
@@ -31,7 +136,10 @@ GoRouter buildRouter() {
               routes: [
                 GoRoute(
                   path: d.path,
-                  builder: (context, state) => _PlaceholderScreen(d.label),
+                  builder: (context, state) => _PlaceholderScreen(
+                    d.label,
+                    onSignOut: d.path == '/settings' ? auth.logout : null,
+                  ),
                 ),
               ],
             ),

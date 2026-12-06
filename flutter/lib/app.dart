@@ -4,21 +4,24 @@ import 'package:go_router/go_router.dart';
 import 'data/app_services.dart';
 import 'router.dart';
 import 'theme.dart';
+import 'widgets/services_scope.dart';
 
 class ApexApp extends StatefulWidget {
-  const ApexApp({super.key, this.themeMode = ThemeMode.system, this.services});
+  const ApexApp({
+    super.key,
+    required this.services,
+    this.themeMode = ThemeMode.system,
+  });
 
   final ThemeMode themeMode;
-
-  /// `null` in widget tests that do not touch the network.
-  final AppServices? services;
+  final AppServices services;
 
   @override
   State<ApexApp> createState() => _ApexAppState();
 }
 
 class _ApexAppState extends State<ApexApp> {
-  late final GoRouter _router = buildRouter();
+  late final GoRouter _router = buildRouter(widget.services.auth);
 
   @override
   void dispose() {
@@ -28,12 +31,15 @@ class _ApexAppState extends State<ApexApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(
-      title: 'Apex',
-      theme: lightTheme(),
-      darkTheme: darkTheme(),
-      themeMode: widget.themeMode,
-      routerConfig: _router,
+    return ServicesScope(
+      services: widget.services,
+      child: MaterialApp.router(
+        title: 'Apex',
+        theme: lightTheme(),
+        darkTheme: darkTheme(),
+        themeMode: widget.themeMode,
+        routerConfig: _router,
+      ),
     );
   }
 }

@@ -55,12 +55,16 @@ class AdaptiveScaffold extends StatelessWidget {
     required this.currentIndex,
     required this.onSelected,
     required this.body,
+    this.onSignOut,
     this.destinations = appDestinations,
   });
 
   final int currentIndex;
   final ValueChanged<int> onSelected;
   final Widget body;
+
+  /// Shown at the bottom of the rail; compact layouts sign out from Settings.
+  final VoidCallback? onSignOut;
   final List<AppDestination> destinations;
 
   @override
@@ -93,6 +97,27 @@ class AdaptiveScaffold extends StatelessWidget {
               selectedIndex: currentIndex,
               onDestinationSelected: onSelected,
               labelType: extended ? null : NavigationRailLabelType.none,
+              trailing: onSignOut == null
+                  ? null
+                  : Expanded(
+                      child: Align(
+                        alignment: Alignment.bottomCenter,
+                        child: Padding(
+                          padding: const EdgeInsets.only(bottom: 16),
+                          child: extended
+                              ? TextButton.icon(
+                                  onPressed: onSignOut,
+                                  icon: const Icon(Icons.logout),
+                                  label: const Text('Sign out'),
+                                )
+                              : IconButton(
+                                  tooltip: 'Sign out',
+                                  onPressed: onSignOut,
+                                  icon: const Icon(Icons.logout),
+                                ),
+                        ),
+                      ),
+                    ),
               destinations: [
                 for (final d in destinations)
                   NavigationRailDestination(

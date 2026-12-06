@@ -3,6 +3,7 @@ import 'package:apex/widgets/adaptive_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../helpers/fake_auth.dart';
 import '../helpers/responsive.dart';
 
 Widget _scaffold({int index = 0, ValueChanged<int>? onSelected}) {
@@ -46,17 +47,45 @@ void main() {
     expect(selected, 2);
   });
 
+  testWidgets('the rail shows Sign out only when a handler is given', (
+    tester,
+  ) async {
+    await pumpAtWidth(tester, _scaffold(), 700);
+    expect(find.byTooltip('Sign out'), findsNothing);
+
+    await pumpAtWidth(
+      tester,
+      MaterialApp(
+        home: AdaptiveScaffold(
+          currentIndex: 0,
+          onSelected: (_) {},
+          onSignOut: () {},
+          body: const Text('body'),
+        ),
+      ),
+      1000,
+    );
+    expect(find.text('Sign out'), findsOneWidget);
+  });
+
   group('app shell', () {
     for (final width in [360.0, 600.0, 840.0, 1280.0]) {
       testWidgets('renders at $width dp with text scale 1.3', (tester) async {
-        await pumpAtWidth(tester, const ApexApp(), width, textScale: 1.3);
+        final services = await signedInServices(tester);
+        await pumpAtWidth(
+          tester,
+          ApexApp(services: services),
+          width,
+          textScale: 1.3,
+        );
         expect(tester.takeException(), isNull);
         expect(find.text('Workout'), findsWidgets);
       });
     }
 
     testWidgets('switching tabs shows the matching screen', (tester) async {
-      await pumpAtWidth(tester, const ApexApp(), 360);
+      final services = await signedInServices(tester);
+      await pumpAtWidth(tester, ApexApp(services: services), 360);
       await tester.tap(find.text('Settings'));
       await tester.pumpAndSettle();
       expect(find.byType(NavigationBar), findsOneWidget);
@@ -67,6 +96,7 @@ void main() {
         ),
         findsOneWidget,
       );
+      expect(find.text('Sign out'), findsOneWidget);
     });
   });
 }
