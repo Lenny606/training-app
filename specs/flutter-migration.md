@@ -974,7 +974,7 @@ flutter analyze && flutter test`, `./scripts/build-flutter-web.sh`. Artefakt `.o
 - [x] F2 Datové `/api/v1/*` + bearer v existujících endpointech
 - [x] F3 Flutter kostra, téma, navigace, build skript
 - [x] F4 Doména + testy parity
-- [ ] F5 ApiClient, TokenStore, AuthService
+- [x] F5 ApiClient, TokenStore, AuthService
 - [ ] F6 Login, registrace, guard
 - [ ] F7 Workout timer
 - [ ] F8 Videa
@@ -1028,6 +1028,13 @@ flutter analyze && flutter test`, `./scripts/build-flutter-web.sh`. Artefakt `.o
 - F4: `Activity.copyWith` u volitelných polí (`sets`, `reps`, `weight`, `description`, `media`) rozliší "ponechat" a "nastavit na null" (sentinel), editor admina tak půjde pole vyprázdnit.
 - F4: přidáno mimo výčet plánu: `PersistedSession.fromState` (uložení stavu ve tvaru webu), `==`/`hashCode` u `WorkoutState`, `defaultActivityDuration` v `admin_rules.dart`. `parseDurationField`/`parseSetsField` věrně portují `parseInt` (ořez úvodních mezer, číselný prefix, `0x`), takže `"30s"` dá 30 a `"1.9"` dá 1.
 - F4: tabulka přechodů v plánu sedí s `useWorkoutSession.ts`, rozdíl nenalezen. Doplněné okrajové chování (plán neurčuje): `skipForward` na poslední aktivitě ponechá `secondsRemaining` (jako web) a vynuluje `endsAtMs`; `skipForward` v plánu bez aktivit dokončí (jako web); `skipBackward` z dokončeného stavu dokončení zruší, ale nespustí hodiny.
+- F5: `ApiClient.send` bere místo hotového requestu továrnu `http.BaseRequest Function()`, protože odeslaný request (SSE, multipart) nejde po refreshi znovu poslat; `postJson` má `body` jako pojmenovaný parametr a všechny metody `authenticated` (auth endpointy a `/me` při bootstrapu běží s `authenticated: false`, jinak by 401 z přihlášení vypadalo jako vypršená session).
+- F5: `ApiClient` má rozhraní `TokenProvider` (`accessToken`, `refresh()`, `handleAuthExpired()`), které implementuje `AuthService`; cyklus klient ↔ služba se řeší `LazyTokenProvider`. Při `AuthExpiredException` klient zavolá `handleAuthExpired()`, což odhlásí a smaže úložiště.
+- F5: refresh se spouští u každého 401 v token režimu, kde byl poslán bearer a odpověď nemá `WWW-Authenticate` nebo v něm je `invalid_token`. Starší routy (`/api/chat*`, `/api/upload`, `/uploads/*`, `/api/generate-image`) totiž vracejí 401 jako plain text bez hlavičky, a podle plánu by se u nich token nikdy neobnovil. Pokud mezitím někdo token už obnovil (`accessToken` se liší od poslaného), klient jen zopakuje požadavek bez dalšího refreshe. V cookie režimu se 401 nerefreshuje (server obnovuje cookies sám), rovnou je `AuthExpiredException`.
+- F5: `markOnline()` se volá při jakékoli přijaté odpovědi serveru (i 4xx/5xx), ne jen u úspěchu, protože i chybová odpověď dokazuje dosažitelnost. 2xx s poškozeným JSON nebo ne-objektem je `ApiException(code: invalid_response)`.
+- F5: `bootstrap()` při síťové nebo serverové chybě skončí jako `signedOut`, ale refresh token ve `TokenStore` zůstane, takže další start session obnoví. Offline start s platnou session (místo odhlášení použít cache) řeší až F12.
+- F5: přidáno mimo výčet plánu: `AppServices` (`data/app_services.dart`, sestavení grafu služeb), `ApexApp(services:)` jako zatím nepoužitý volitelný parametr a `bootstrap()` spuštěný v `main()` bez `await`; placeholder obrazovky ani router se nezměnily, napojení na UI je F6. `LocalStore` je typovaný (`PlansCache`, `PersistedSession`) a navíc má `clearUserData()` pro odhlášení.
+- F5: dev smoke test proti `npm run dev` proběhl přes dočasný `flutter test` (ne `dart run`, `ApiClient` importuje `package:flutter/foundation.dart` kvůli `kIsWeb`/`debugPrint`, a ten pod čistým Dartem nejde): registrace tokenovým transportem, plány, modely, refresh vynucený špatným access tokenem (v2 i plain text 401 na `/api/chat/sessions`), logout. Soubor není commitnutý. Android build neproběhl (viz F3).
 - Prostředí: nativní `better-sqlite3` ve WSL je zkompilovaný pro Node 24 (NODE_MODULE_VERSION 137), výchozí `/usr/bin/node` je v22, takže `npm test` pod ním padá (82 testů). Příkazy se pouštěly s `PATH=$HOME/.nvm/versions/node/v24.13.0/bin:$PATH`; nic se nepřebuilovalo.
 
 ---

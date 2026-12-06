@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'data/app_services.dart';
 import 'router.dart';
 import 'theme.dart';
 
 class ApexApp extends StatefulWidget {
-  const ApexApp({super.key, this.themeMode = ThemeMode.system});
+  const ApexApp({super.key, this.themeMode = ThemeMode.system, this.services});
 
   final ThemeMode themeMode;
+
+  /// `null` in widget tests that do not touch the network.
+  final AppServices? services;
 
   @override
   State<ApexApp> createState() => _ApexAppState();
