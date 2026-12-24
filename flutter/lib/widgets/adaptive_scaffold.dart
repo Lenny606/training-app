@@ -36,12 +36,6 @@ const appDestinations = <AppDestination>[
     path: '/videos',
   ),
   AppDestination(
-    icon: Icons.auto_awesome_outlined,
-    selectedIcon: Icons.auto_awesome,
-    label: 'Assistant',
-    path: '/assistant',
-  ),
-  AppDestination(
     icon: Icons.settings_outlined,
     selectedIcon: Icons.settings,
     label: 'Settings',

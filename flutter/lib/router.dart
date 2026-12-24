@@ -78,17 +78,6 @@ class _SplashScreen extends StatelessWidget {
       const Scaffold(body: Center(child: CircularProgressIndicator()));
 }
 
-class _PlaceholderScreen extends StatelessWidget {
-  const _PlaceholderScreen(this.title);
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(child: Text(title));
-  }
-}
-
 GoRouter buildRouter(AuthService auth) {
   return GoRouter(
     initialLocation: '/',
@@ -144,9 +133,7 @@ GoRouter buildRouter(AuthService auth) {
                       ? const VideosScreen()
                       : d.path == '/admin'
                       ? const AdminScreen()
-                      : d.path == '/settings'
-                      ? SettingsScreen(onSignOut: auth.logout)
-                      : _PlaceholderScreen(d.label),
+                      : SettingsScreen(onSignOut: auth.logout),
                   routes: [
                     if (d.path == '/admin')
                       GoRoute(

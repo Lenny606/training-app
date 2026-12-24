@@ -1,0 +1,5 @@
+# Copy to key.properties (gitignored). Keep the keystore outside the repository.
+storeFile=/absolute/path/to/apex-upload.jks
+storePassword=
+keyAlias=upload
+keyPassword=
