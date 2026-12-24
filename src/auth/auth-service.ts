@@ -1,5 +1,6 @@
 import type { DbClient } from '../db/client'
-import { users as usersTable } from '../db/schema'
+import { and, eq, inArray, ne } from 'drizzle-orm'
+import { media, plans, users as usersTable } from '../db/schema'
 import { seedDefaultPlansForOwner } from '../db/seed'
 import { toPublicUser, type PublicUser } from '../domain/users'
 import type { RefreshTokenStore, UserRepository } from '../repositories'
@@ -87,6 +88,39 @@ export async function authenticateUser(
     throw new AuthError(401, 'unauthorized', 'Invalid email or password.')
   }
   return toPublicUser(found)
+}
+
+/**
+ * Deletes the account after re-checking the password and returns the uploaded
+ * files that no other account references, for the caller to remove from disk.
+ */
+export async function deleteAccount(
+  deps: AuthServiceDeps,
+  input: { email: string; password: string },
+): Promise<string[]> {
+  const { id } = await authenticateUser(deps, input)
+
+  return deps.db.transaction((tx) => {
+    const owned = tx
+      .select({ fileName: media.fileName })
+      .from(media)
+      .where(eq(media.userId, id))
+      .all()
+      .map((row) => row.fileName)
+    const shared = new Set(
+      tx
+        .select({ fileName: media.fileName })
+        .from(media)
+        .where(and(inArray(media.fileName, owned), ne(media.userId, id)))
+        .all()
+        .map((row) => row.fileName),
+    )
+    // The migrated plans.owner_id foreign key has no ON DELETE CASCADE, so the
+    // plans have to go first.
+    tx.delete(plans).where(eq(plans.ownerId, id)).run()
+    tx.delete(usersTable).where(eq(usersTable.id, id)).run()
+    return owned.filter((fileName) => !shared.has(fileName))
+  })
 }
 
 export async function issueTokenPair(

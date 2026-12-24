@@ -203,6 +203,12 @@ Content-Type: application/json
 DELETE {{host}}/api/v1/api-tokens/{{apiTokenId}}
 Authorization: Bearer {{accessToken}}
 
+### Delete the account (irreversible; use a throwaway account)
+POST {{host}}/api/v1/auth/delete-account
+Content-Type: application/json
+
+{ "email": "delete-me@example.com", "password": "correct-horse-battery" }
+
 ### Upload (multipart; point the path at any small image)
 # @name uploaded
 POST {{host}}/api/upload

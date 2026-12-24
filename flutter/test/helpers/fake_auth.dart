@@ -59,6 +59,11 @@ class FakeAuth extends ChangeNotifier implements AuthService {
   }
 
   @override
+  Future<void> deleteAccount(String password) async {
+    status = AuthStatus.signedOut;
+  }
+
+  @override
   void handleAuthExpired() {}
 
   @override

@@ -10,7 +10,9 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as RegisterRouteImport } from './routes/register'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as DeleteAccountRouteImport } from './routes/delete-account'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
@@ -36,6 +38,7 @@ import { Route as ApiV1AuthRegisterRouteImport } from './routes/api.v1.auth.regi
 import { Route as ApiV1AuthRefreshRouteImport } from './routes/api.v1.auth.refresh'
 import { Route as ApiV1AuthLogoutRouteImport } from './routes/api.v1.auth.logout'
 import { Route as ApiV1AuthLoginRouteImport } from './routes/api.v1.auth.login'
+import { Route as ApiV1AuthDeleteAccountRouteImport } from './routes/api.v1.auth.delete-account'
 import { Route as ApiV1ApiTokensTokenIdRouteImport } from './routes/api.v1.api-tokens.$tokenId'
 import { Route as ApiChatSessionsSessionIdRouteImport } from './routes/api.chat.sessions.$sessionId'
 
@@ -44,9 +47,19 @@ const RegisterRoute = RegisterRouteImport.update({
   path: '/register',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DeleteAccountRoute = DeleteAccountRouteImport.update({
+  id: '/delete-account',
+  path: '/delete-account',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AboutRoute = AboutRouteImport.update({
@@ -173,6 +186,11 @@ const ApiV1AuthLoginRoute = ApiV1AuthLoginRouteImport.update({
   path: '/api/v1/auth/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiV1AuthDeleteAccountRoute = ApiV1AuthDeleteAccountRouteImport.update({
+  id: '/api/v1/auth/delete-account',
+  path: '/api/v1/auth/delete-account',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiV1ApiTokensTokenIdRoute = ApiV1ApiTokensTokenIdRouteImport.update({
   id: '/$tokenId',
   path: '/$tokenId',
@@ -188,7 +206,9 @@ const ApiChatSessionsSessionIdRoute =
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
   '/about': typeof AboutRoute
+  '/delete-account': typeof DeleteAccountRoute
   '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRoute
   '/register': typeof RegisterRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/assistant': typeof AuthenticatedAssistantRoute
@@ -206,6 +226,7 @@ export interface FileRoutesByFullPath {
   '/api/v1/videos': typeof ApiV1VideosRouteWithChildren
   '/api/chat/sessions/$sessionId': typeof ApiChatSessionsSessionIdRoute
   '/api/v1/api-tokens/$tokenId': typeof ApiV1ApiTokensTokenIdRoute
+  '/api/v1/auth/delete-account': typeof ApiV1AuthDeleteAccountRoute
   '/api/v1/auth/login': typeof ApiV1AuthLoginRoute
   '/api/v1/auth/logout': typeof ApiV1AuthLogoutRoute
   '/api/v1/auth/refresh': typeof ApiV1AuthRefreshRoute
@@ -217,7 +238,9 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/about': typeof AboutRoute
+  '/delete-account': typeof DeleteAccountRoute
   '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRoute
   '/register': typeof RegisterRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/assistant': typeof AuthenticatedAssistantRoute
@@ -236,6 +259,7 @@ export interface FileRoutesByTo {
   '/api/v1/videos': typeof ApiV1VideosRouteWithChildren
   '/api/chat/sessions/$sessionId': typeof ApiChatSessionsSessionIdRoute
   '/api/v1/api-tokens/$tokenId': typeof ApiV1ApiTokensTokenIdRoute
+  '/api/v1/auth/delete-account': typeof ApiV1AuthDeleteAccountRoute
   '/api/v1/auth/login': typeof ApiV1AuthLoginRoute
   '/api/v1/auth/logout': typeof ApiV1AuthLogoutRoute
   '/api/v1/auth/refresh': typeof ApiV1AuthRefreshRoute
@@ -249,7 +273,9 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/about': typeof AboutRoute
+  '/delete-account': typeof DeleteAccountRoute
   '/login': typeof LoginRoute
+  '/privacy': typeof PrivacyRoute
   '/register': typeof RegisterRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/assistant': typeof AuthenticatedAssistantRoute
@@ -268,6 +294,7 @@ export interface FileRoutesById {
   '/api/v1/videos': typeof ApiV1VideosRouteWithChildren
   '/api/chat/sessions/$sessionId': typeof ApiChatSessionsSessionIdRoute
   '/api/v1/api-tokens/$tokenId': typeof ApiV1ApiTokensTokenIdRoute
+  '/api/v1/auth/delete-account': typeof ApiV1AuthDeleteAccountRoute
   '/api/v1/auth/login': typeof ApiV1AuthLoginRoute
   '/api/v1/auth/logout': typeof ApiV1AuthLogoutRoute
   '/api/v1/auth/refresh': typeof ApiV1AuthRefreshRoute
@@ -282,7 +309,9 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
+    | '/delete-account'
     | '/login'
+    | '/privacy'
     | '/register'
     | '/admin'
     | '/assistant'
@@ -300,6 +329,7 @@ export interface FileRouteTypes {
     | '/api/v1/videos'
     | '/api/chat/sessions/$sessionId'
     | '/api/v1/api-tokens/$tokenId'
+    | '/api/v1/auth/delete-account'
     | '/api/v1/auth/login'
     | '/api/v1/auth/logout'
     | '/api/v1/auth/refresh'
@@ -311,7 +341,9 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/about'
+    | '/delete-account'
     | '/login'
+    | '/privacy'
     | '/register'
     | '/admin'
     | '/assistant'
@@ -330,6 +362,7 @@ export interface FileRouteTypes {
     | '/api/v1/videos'
     | '/api/chat/sessions/$sessionId'
     | '/api/v1/api-tokens/$tokenId'
+    | '/api/v1/auth/delete-account'
     | '/api/v1/auth/login'
     | '/api/v1/auth/logout'
     | '/api/v1/auth/refresh'
@@ -342,7 +375,9 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_authenticated'
     | '/about'
+    | '/delete-account'
     | '/login'
+    | '/privacy'
     | '/register'
     | '/_authenticated/admin'
     | '/_authenticated/assistant'
@@ -361,6 +396,7 @@ export interface FileRouteTypes {
     | '/api/v1/videos'
     | '/api/chat/sessions/$sessionId'
     | '/api/v1/api-tokens/$tokenId'
+    | '/api/v1/auth/delete-account'
     | '/api/v1/auth/login'
     | '/api/v1/auth/logout'
     | '/api/v1/auth/refresh'
@@ -374,7 +410,9 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   AboutRoute: typeof AboutRoute
+  DeleteAccountRoute: typeof DeleteAccountRoute
   LoginRoute: typeof LoginRoute
+  PrivacyRoute: typeof PrivacyRoute
   RegisterRoute: typeof RegisterRoute
   ApiChatRoute: typeof ApiChatRouteWithChildren
   ApiGenerateImageRoute: typeof ApiGenerateImageRoute
@@ -385,6 +423,7 @@ export interface RootRouteChildren {
   ApiV1MeRoute: typeof ApiV1MeRoute
   ApiV1PlansRoute: typeof ApiV1PlansRouteWithChildren
   ApiV1VideosRoute: typeof ApiV1VideosRouteWithChildren
+  ApiV1AuthDeleteAccountRoute: typeof ApiV1AuthDeleteAccountRoute
   ApiV1AuthLoginRoute: typeof ApiV1AuthLoginRoute
   ApiV1AuthLogoutRoute: typeof ApiV1AuthLogoutRoute
   ApiV1AuthRefreshRoute: typeof ApiV1AuthRefreshRoute
@@ -401,11 +440,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RegisterRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/delete-account': {
+      id: '/delete-account'
+      path: '/delete-account'
+      fullPath: '/delete-account'
+      preLoaderRoute: typeof DeleteAccountRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/about': {
@@ -583,6 +636,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiV1AuthLoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/v1/auth/delete-account': {
+      id: '/api/v1/auth/delete-account'
+      path: '/api/v1/auth/delete-account'
+      fullPath: '/api/v1/auth/delete-account'
+      preLoaderRoute: typeof ApiV1AuthDeleteAccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/v1/api-tokens/$tokenId': {
       id: '/api/v1/api-tokens/$tokenId'
       path: '/$tokenId'
@@ -684,7 +744,9 @@ const ApiV1VideosRouteWithChildren = ApiV1VideosRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   AboutRoute: AboutRoute,
+  DeleteAccountRoute: DeleteAccountRoute,
   LoginRoute: LoginRoute,
+  PrivacyRoute: PrivacyRoute,
   RegisterRoute: RegisterRoute,
   ApiChatRoute: ApiChatRouteWithChildren,
   ApiGenerateImageRoute: ApiGenerateImageRoute,
@@ -695,6 +757,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiV1MeRoute: ApiV1MeRoute,
   ApiV1PlansRoute: ApiV1PlansRouteWithChildren,
   ApiV1VideosRoute: ApiV1VideosRouteWithChildren,
+  ApiV1AuthDeleteAccountRoute: ApiV1AuthDeleteAccountRoute,
   ApiV1AuthLoginRoute: ApiV1AuthLoginRoute,
   ApiV1AuthLogoutRoute: ApiV1AuthLogoutRoute,
   ApiV1AuthRefreshRoute: ApiV1AuthRefreshRoute,

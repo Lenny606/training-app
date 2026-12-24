@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../config/env.dart';
 import '../../data/api_exception.dart';
@@ -11,6 +12,7 @@ import '../../theme.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/services_scope.dart';
 import '../../widgets/window_class.dart';
+import 'delete_account_dialog.dart';
 
 const defaultTokenName = 'Claude Code';
 const maxTokenNameLength = 64;
@@ -160,6 +162,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
     await _load(silent: true);
   }
 
+  Future<void> _openPrivacyPolicy() => launchUrl(
+    apiBaseUri().resolve('/privacy'),
+    mode: LaunchMode.externalApplication,
+  );
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -240,6 +247,30 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   icon: const Icon(Icons.logout),
                   label: const Text('Sign out'),
                 ),
+              ),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  TextButton.icon(
+                    onPressed: _openPrivacyPolicy,
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(48, 48),
+                    ),
+                    icon: const Icon(Icons.privacy_tip_outlined),
+                    label: const Text('Privacy policy'),
+                  ),
+                  TextButton.icon(
+                    onPressed: () =>
+                        showDeleteAccountDialog(context, services.auth),
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(48, 48),
+                      foregroundColor: theme.colorScheme.error,
+                    ),
+                    icon: const Icon(Icons.delete_forever_outlined),
+                    label: const Text('Delete account'),
+                  ),
+                ],
               ),
             ],
           ),

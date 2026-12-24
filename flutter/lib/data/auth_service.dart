@@ -139,6 +139,17 @@ class AuthService extends ChangeNotifier implements TokenProvider {
     await _expire();
   }
 
+  /// Needs the server, unlike [logout]: on any failure the account still
+  /// exists, so the session is kept and the error is rethrown.
+  Future<void> deleteAccount(String password) async {
+    await _api.postJson(
+      '/api/v1/auth/delete-account',
+      body: {'email': _user!.email, 'password': password},
+      authenticated: false,
+    );
+    await _expire();
+  }
+
   @override
   void handleAuthExpired() => unawaited(_expire());
 

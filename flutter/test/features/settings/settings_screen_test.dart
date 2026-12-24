@@ -1,8 +1,10 @@
 import 'dart:convert';
 
+import 'package:apex/app.dart';
 import 'package:apex/data/app_services.dart';
 import 'package:apex/data/auth_service.dart';
 import 'package:apex/data/local_store.dart';
+import 'package:apex/features/auth/login_screen.dart';
 import 'package:apex/features/settings/settings_screen.dart';
 import 'package:apex/theme.dart';
 import 'package:apex/widgets/services_scope.dart';
@@ -29,10 +31,21 @@ class _Server {
   final List<Map<String, dynamic>> tokens;
   final requests = <http.Request>[];
   bool failList = false;
+  bool rejectDelete = false;
 
   Future<http.Response> handle(http.Request request) async {
     requests.add(request);
     final path = request.url.path;
+    if (path == '/api/v1/auth/delete-account') {
+      return rejectDelete
+          ? jsonResponse({
+              'error': {
+                'code': 'unauthorized',
+                'message': 'Invalid email or password.',
+              },
+            }, 401)
+          : jsonResponse({'ok': true});
+    }
     if (path.startsWith('/api/v1/auth')) {
       return jsonResponse(tokenSession());
     }
@@ -299,6 +312,66 @@ void main() {
       server.requests.any((r) => r.url.path == '/api/v1/auth/logout'),
       isTrue,
     );
+  });
+
+  group('delete account', () {
+    Future<void> openAndSubmit(WidgetTester tester) async {
+      await tester.ensureVisible(find.text('Delete account'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete account'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Password'),
+        'secret-pass',
+      );
+      await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('sends the password, signs out and closes', (tester) async {
+      final server = _Server([]);
+      final services = await _services(tester, server);
+      await tester.pumpWidget(_app(services));
+      await tester.pumpAndSettle();
+
+      await openAndSubmit(tester);
+
+      final request = server.requests.singleWhere(
+        (r) => r.url.path == '/api/v1/auth/delete-account',
+      );
+      expect(jsonDecode(request.body), {
+        'email': 'a@b.cz',
+        'password': 'secret-pass',
+      });
+      expect(services.auth.status, AuthStatus.signedOut);
+      expect(find.text('Delete account?'), findsNothing);
+    });
+
+    testWidgets('lands on the login screen in the real app', (tester) async {
+      final services = await _services(tester, _Server([]));
+      await tester.pumpWidget(ApexApp(services: services));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Settings'));
+      await tester.pumpAndSettle();
+
+      await openAndSubmit(tester);
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(LoginScreen), findsOneWidget);
+      expect(find.text('Delete account?'), findsNothing);
+    });
+
+    testWidgets('a wrong password keeps the session', (tester) async {
+      final server = _Server([])..rejectDelete = true;
+      final services = await _services(tester, server);
+      await tester.pumpWidget(_app(services));
+      await tester.pumpAndSettle();
+
+      await openAndSubmit(tester);
+
+      expect(find.text('Invalid email or password.'), findsOneWidget);
+      expect(services.auth.status, AuthStatus.signedIn);
+    });
   });
 
   for (final width in [360.0, 600.0, 840.0, 1280.0]) {

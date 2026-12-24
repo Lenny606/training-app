@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { createFileRoute, useRouter } from '@tanstack/react-router'
+import { Link, createFileRoute, useRouter } from '@tanstack/react-router'
 import { Check, Copy, KeyRound, Trash2 } from 'lucide-react'
 import {
   createApiToken,
@@ -143,6 +143,21 @@ function Settings() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className="demo-panel mx-auto mt-5 flex max-w-2xl flex-wrap items-center justify-between gap-3 p-5 text-sm">
+        <h2 className="m-0 font-display text-xl font-bold text-ink">Account</h2>
+        <div className="flex flex-wrap items-center gap-4">
+          <Link to="/privacy" className="font-semibold text-lagoon">
+            Privacy policy
+          </Link>
+          <Link
+            to="/delete-account"
+            className="demo-button demo-button-danger min-h-11 no-underline"
+          >
+            <Trash2 className="h-4 w-4" aria-hidden /> Delete account
+          </Link>
+        </div>
       </section>
     </main>
   )

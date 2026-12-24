@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import {
   authenticateUser,
+  deleteAccount as deleteUserAccount,
   issueTokenPair,
   registerUser,
   revokeRefreshToken,
@@ -158,6 +159,41 @@ export function logout(request: Request): Promise<Response> {
       await revokeRefreshToken(await getAuthDeps(), cookieToken)
     }
     clearAuthCookies()
+    return json({ ok: true })
+  })
+}
+
+async function removeUploads(fileNames: string[]): Promise<void> {
+  if (fileNames.length === 0) return
+  const fs = await import('node:fs/promises')
+  const path = await import('node:path')
+  const { getUploadDir } = await import('../../utils/upload')
+  const dir = getUploadDir()
+  const results = await Promise.allSettled(
+    fileNames.map((name) =>
+      fs.rm(path.join(dir, path.basename(name)), { force: true }),
+    ),
+  )
+  const failed = results.filter((r) => r.status === 'rejected').length
+  if (failed > 0) {
+    console.error(`[api/v1] account deletion left ${failed} upload(s) on disk`)
+  }
+}
+
+/**
+ * Authenticates by credentials instead of the session, so the public web page
+ * works for people who no longer have the app.
+ */
+export function deleteAccount(request: Request): Promise<Response> {
+  return safely(async () => {
+    requireSameOrigin(request)
+    const body = loginSchema.parse(await readJson(request))
+    // Shares the login budget: this endpoint also reveals a valid password.
+    await enforceRateLimit('login', 10)
+
+    const files = await deleteUserAccount(await getAuthDeps(), body)
+    await removeUploads(files)
+    if (readRefreshCookie()) clearAuthCookies()
     return json({ ok: true })
   })
 }

@@ -1,13 +1,16 @@
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { eq } from 'drizzle-orm'
 import { createDb, type DbClient } from '../../db/client'
 import { runMigrations } from '../../db/migrate'
-import { plans } from '../../db/schema'
+import { media, plans, refreshTokens, users } from '../../db/schema'
 import { SqliteRefreshTokenStore } from '../../repositories/sqlite-refresh-token-store'
 import { resetRateLimits } from '../../auth/rate-limit'
 import { verifyRefreshToken } from '../../auth/tokens'
 import type { PublicUser } from '../../domain/users'
-import { login, logout, me, refresh, register } from './auth'
+import { deleteAccount, login, logout, me, refresh, register } from './auth'
 import { json, withUser } from './http'
 
 process.env.JWT_SECRET = 'test-secret-at-least-16-chars-long'
@@ -70,6 +73,101 @@ describe('/api/v1/auth', () => {
     refreshCookie = null
     setAuthCookies.mockClear()
     clearAuthCookies.mockClear()
+  })
+
+  describe('delete-account', () => {
+    const remove = (body: unknown, headers?: Record<string, string>) =>
+      deleteAccount(post('/api/v1/auth/delete-account', body, headers))
+
+    function addUpload(userId: string, id: string, fileName: string) {
+      db.insert(media)
+        .values({
+          id,
+          userId,
+          fileName,
+          originalName: fileName,
+          mimeType: 'image/webp',
+          fileSize: 1,
+          createdAt: new Date(),
+        })
+        .run()
+    }
+
+    it('removes the user, their data and files, and nobody else', async () => {
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'apex-uploads-'))
+      vi.stubEnv('UPLOAD_DIR', dir)
+      try {
+        const { body: owner } = await registerToken('owner@example.com')
+        const { body: other } = await registerToken('other@example.com')
+        for (const name of ['mine.webp', 'shared.webp', 'other.webp']) {
+          fs.writeFileSync(path.join(dir, name), 'x')
+        }
+        addUpload(owner.user.id, 'm1', 'mine.webp')
+        addUpload(owner.user.id, 'm2', 'shared.webp')
+        addUpload(other.user.id, 'm3', 'shared.webp')
+        addUpload(other.user.id, 'm4', 'other.webp')
+
+        const res = await remove({
+          email: 'Owner@Example.com',
+          password: PASSWORD,
+        })
+
+        expect(res.status).toBe(200)
+        expect(fs.readdirSync(dir).sort()).toEqual([
+          'other.webp',
+          'shared.webp',
+        ])
+        expect(
+          db
+            .select()
+            .from(users)
+            .all()
+            .map((u) => u.email),
+        ).toEqual(['other@example.com'])
+        const planOwners = db.select().from(plans).all()
+        expect(planOwners.length).toBeGreaterThan(0)
+        expect(planOwners.every((p) => p.ownerId === other.user.id)).toBe(true)
+        expect(
+          db
+            .select()
+            .from(refreshTokens)
+            .where(eq(refreshTokens.userId, owner.user.id))
+            .all(),
+        ).toEqual([])
+      } finally {
+        vi.unstubAllEnvs()
+        fs.rmSync(dir, { recursive: true, force: true })
+      }
+    })
+
+    it('keeps the account when the password is wrong', async () => {
+      await registerToken()
+      const res = await remove({
+        email: 'owner@example.com',
+        password: 'not-the-password',
+      })
+
+      expect(res.status).toBe(401)
+      expect(db.select().from(users).all()).toHaveLength(1)
+    })
+
+    it('rejects a foreign origin', async () => {
+      await registerToken()
+      const res = await remove(
+        { email: 'owner@example.com', password: PASSWORD },
+        { origin: 'https://evil.example' },
+      )
+
+      expect(res.status).toBe(403)
+      expect(db.select().from(users).all()).toHaveLength(1)
+    })
+
+    it('clears the cookies of a web session', async () => {
+      await registerToken()
+      refreshCookie = 'some-token'
+      await remove({ email: 'owner@example.com', password: PASSWORD })
+      expect(clearAuthCookies).toHaveBeenCalled()
+    })
   })
 
   describe('register', () => {
