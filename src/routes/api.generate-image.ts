@@ -5,8 +5,8 @@ export const Route = createFileRoute('/api/generate-image')({
     handlers: {
       POST: async ({ request }) => {
         try {
-          const { getSessionUser } = await import('../auth/session')
-          const user = await getSessionUser()
+          const { getRequestUser } = await import('../auth/request-user')
+          const user = (await getRequestUser(request))?.user
           if (!user) {
             return new Response('Authentication required.', { status: 401 })
           }

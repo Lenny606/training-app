@@ -25,3 +25,11 @@ CLAUDE.local.md
 
 uploads
 .idea
+# Flutter
+/public/app/
+flutter/build/
+flutter/.dart_tool/
+flutter/android/key.properties
+*.jks
+*.keystore
+flutter/env/*.local.json

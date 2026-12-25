@@ -12,6 +12,8 @@ export default tseslint.config(
       '.nitro',
       '.tanstack',
       'src/routeTree.gen.ts',
+      'public/app',
+      'flutter',
     ],
   },
   js.configs.recommended,

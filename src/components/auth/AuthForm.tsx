@@ -1,5 +1,5 @@
 import { useState, useId } from 'react'
-import type { FormEvent } from 'react'
+import type { FormEvent, ReactNode } from 'react'
 import { Link } from '@tanstack/react-router'
 import { Loader2, Eye, EyeOff } from 'lucide-react'
 
@@ -10,6 +10,7 @@ interface AuthFormProps {
   footer: { prompt: string; linkLabel: string; to: string }
   /** Hint shown under the password field (e.g. min length on register). */
   passwordHint?: string
+  intro?: ReactNode
 }
 
 export function AuthForm({
@@ -18,6 +19,7 @@ export function AuthForm({
   onSubmit,
   footer,
   passwordHint,
+  intro,
 }: AuthFormProps) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -53,6 +55,8 @@ export function AuthForm({
             {title}
           </h1>
         </div>
+
+        {intro}
 
         <form
           onSubmit={handleSubmit}
