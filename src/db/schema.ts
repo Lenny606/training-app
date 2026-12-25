@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer } from 'drizzle-orm/sqlite-core'
+import { blob, sqliteTable, text, integer } from 'drizzle-orm/sqlite-core'
 
 export const users = sqliteTable('users', {
   id: text('id').primaryKey(),
@@ -75,6 +75,24 @@ export const media = sqliteTable('media', {
   originalName: text('original_name').notNull(),
   mimeType: text('mime_type').notNull(),
   fileSize: integer('file_size').notNull(),
+  createdAt: integer('created_at', { mode: 'timestamp' }).notNull(),
+})
+
+// Reports of offensive AI images. media_id has no foreign key and the image is
+// copied, because removing the media also deletes its row and file.
+export const contentReports = sqliteTable('content_reports', {
+  id: text('id').primaryKey(),
+  userId: text('user_id')
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  mediaId: text('media_id').notNull(),
+  originalName: text('original_name').notNull(),
+  mimeType: text('mime_type').notNull(),
+  image: blob('image', { mode: 'buffer' }),
+  reason: text('reason', {
+    enum: ['sexual', 'violent', 'hateful', 'misleading', 'other'],
+  }).notNull(),
+  details: text('details'),
   createdAt: integer('created_at', { mode: 'timestamp' }).notNull(),
 })
 

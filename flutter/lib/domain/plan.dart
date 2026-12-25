@@ -36,6 +36,10 @@ class Media {
   final String mimeType;
   final int fileSize;
 
+  /// The server marks generated images only in their name.
+  bool get isAiGenerated =>
+      RegExp(r'\(AI Generated\)\.\w+$').hasMatch(originalName);
+
   Map<String, dynamic> toJson() => {
     'id': id,
     'fileName': fileName,

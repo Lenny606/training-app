@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart' show XFile;
 import '../../data/media_api.dart';
 import '../../domain/plan.dart';
 import '../../widgets/auth_image.dart';
+import '../../widgets/report_image_dialog.dart';
 import '../workout/widgets/media_lightbox.dart' show isVideoMedia;
 import 'media_picker.dart';
 import '../../state/plan_editor_controller.dart' show adminErrorMessage;
@@ -322,6 +323,17 @@ class _Preview extends StatelessWidget {
               foregroundColor: scheme.error,
             ),
           ),
+          if (item.isAiGenerated)
+            TextButton.icon(
+              onPressed: () => showReportImageDialog(
+                context,
+                media: item,
+                report: access.report,
+              ),
+              icon: const Icon(Icons.flag_outlined, size: 16),
+              label: const Text('Report'),
+              style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
+            ),
         ],
       ),
     );

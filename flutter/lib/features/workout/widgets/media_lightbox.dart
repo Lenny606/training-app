@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../../domain/plan.dart';
 import '../../../widgets/auth_image.dart';
+import '../../../widgets/report_image_dialog.dart';
 
 bool isVideoMedia(Media media) => media.mimeType.startsWith('video/');
 
@@ -92,6 +93,20 @@ class _MediaLightboxState extends State<MediaLightbox> {
                           ),
                   ),
                 ),
+                if (item.isAiGenerated)
+                  Positioned(
+                    top: 8,
+                    left: 8,
+                    child: _LightboxButton(
+                      tooltip: 'Report AI image',
+                      icon: Icons.flag_outlined,
+                      onPressed: () => showReportImageDialog(
+                        context,
+                        media: item,
+                        report: widget.access.report,
+                      ),
+                    ),
+                  ),
                 Positioned(
                   top: 8,
                   right: 8,

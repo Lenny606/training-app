@@ -502,6 +502,49 @@ void main() {
       expect(generate.onPressed, isNull);
     });
 
+    testWidgets('an AI image can be reported, an uploaded one cannot', (
+      tester,
+    ) async {
+      final server = AdminServer()..reportError = 'Too many reports.';
+      final picker = FakePicker()..files = [xfile('a.png', mime: 'image/png')];
+      await _open(tester, server: server, picker: picker);
+      await openMedia(tester);
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Upload'));
+      await tester.pumpAndSettle();
+      expect(find.text('Report'), findsNothing);
+
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Generate with AI'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Report'));
+      await tester.tap(find.text('Report'));
+      await tester.pumpAndSettle();
+
+      final send = find.widgetWithText(FilledButton, 'Send report');
+      expect(tester.widget<FilledButton>(send).onPressed, isNull);
+      await tester.tap(find.text('Violence or gore'));
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Details (optional)'),
+        ' Blood ',
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(send);
+      await tester.pumpAndSettle();
+      expect(find.text('Too many reports.'), findsOneWidget);
+
+      server.reportError = null;
+      await tester.tap(send);
+      await tester.pumpAndSettle();
+      expect(find.text('Report sent'), findsOneWidget);
+      expect(server.body(server.where('POST', '/api/v1/reports').last), {
+        'mediaId': 'ai2',
+        'reason': 'violent',
+        'details': 'Blood',
+      });
+      await tester.tap(find.text('Close'));
+      await tester.pumpAndSettle();
+      expect(find.text('Report sent'), findsNothing);
+    });
+
     testWidgets('a preview can be removed', (tester) async {
       final server = AdminServer(
         plans: [

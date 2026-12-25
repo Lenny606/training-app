@@ -22,7 +22,7 @@ function PrivacyPage() {
           <h1 className="m-0 mb-1 font-display text-2xl font-extrabold text-ink">
             Apex privacy policy
           </h1>
-          <p>Last updated: 24 December 2026</p>
+          <p>Last updated: 25 December 2026</p>
         </header>
 
         <p>
@@ -49,6 +49,10 @@ function PrivacyPage() {
             </li>
             <li>
               API tokens you create: a name, a hash and the time of last use.
+            </li>
+            <li>
+              Reports of AI images: the reason, your note and a copy of the
+              image, so that we can review it.
             </li>
           </ul>
           <p>
