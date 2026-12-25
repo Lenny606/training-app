@@ -26,6 +26,7 @@ import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedAssistantRouteImport } from './routes/_authenticated/assistant'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as ApiV1VideosRouteImport } from './routes/api.v1.videos'
+import { Route as ApiV1ReportsRouteImport } from './routes/api.v1.reports'
 import { Route as ApiV1PlansRouteImport } from './routes/api.v1.plans'
 import { Route as ApiV1MeRouteImport } from './routes/api.v1.me'
 import { Route as ApiV1ApiTokensRouteImport } from './routes/api.v1.api-tokens'
@@ -126,6 +127,11 @@ const ApiV1VideosRoute = ApiV1VideosRouteImport.update({
   path: '/api/v1/videos',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiV1ReportsRoute = ApiV1ReportsRouteImport.update({
+  id: '/api/v1/reports',
+  path: '/api/v1/reports',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiV1PlansRoute = ApiV1PlansRouteImport.update({
   id: '/api/v1/plans',
   path: '/api/v1/plans',
@@ -223,6 +229,7 @@ export interface FileRoutesByFullPath {
   '/api/v1/api-tokens': typeof ApiV1ApiTokensRouteWithChildren
   '/api/v1/me': typeof ApiV1MeRoute
   '/api/v1/plans': typeof ApiV1PlansRouteWithChildren
+  '/api/v1/reports': typeof ApiV1ReportsRoute
   '/api/v1/videos': typeof ApiV1VideosRouteWithChildren
   '/api/chat/sessions/$sessionId': typeof ApiChatSessionsSessionIdRoute
   '/api/v1/api-tokens/$tokenId': typeof ApiV1ApiTokensTokenIdRoute
@@ -256,6 +263,7 @@ export interface FileRoutesByTo {
   '/api/v1/api-tokens': typeof ApiV1ApiTokensRouteWithChildren
   '/api/v1/me': typeof ApiV1MeRoute
   '/api/v1/plans': typeof ApiV1PlansRouteWithChildren
+  '/api/v1/reports': typeof ApiV1ReportsRoute
   '/api/v1/videos': typeof ApiV1VideosRouteWithChildren
   '/api/chat/sessions/$sessionId': typeof ApiChatSessionsSessionIdRoute
   '/api/v1/api-tokens/$tokenId': typeof ApiV1ApiTokensTokenIdRoute
@@ -291,6 +299,7 @@ export interface FileRoutesById {
   '/api/v1/api-tokens': typeof ApiV1ApiTokensRouteWithChildren
   '/api/v1/me': typeof ApiV1MeRoute
   '/api/v1/plans': typeof ApiV1PlansRouteWithChildren
+  '/api/v1/reports': typeof ApiV1ReportsRoute
   '/api/v1/videos': typeof ApiV1VideosRouteWithChildren
   '/api/chat/sessions/$sessionId': typeof ApiChatSessionsSessionIdRoute
   '/api/v1/api-tokens/$tokenId': typeof ApiV1ApiTokensTokenIdRoute
@@ -326,6 +335,7 @@ export interface FileRouteTypes {
     | '/api/v1/api-tokens'
     | '/api/v1/me'
     | '/api/v1/plans'
+    | '/api/v1/reports'
     | '/api/v1/videos'
     | '/api/chat/sessions/$sessionId'
     | '/api/v1/api-tokens/$tokenId'
@@ -359,6 +369,7 @@ export interface FileRouteTypes {
     | '/api/v1/api-tokens'
     | '/api/v1/me'
     | '/api/v1/plans'
+    | '/api/v1/reports'
     | '/api/v1/videos'
     | '/api/chat/sessions/$sessionId'
     | '/api/v1/api-tokens/$tokenId'
@@ -393,6 +404,7 @@ export interface FileRouteTypes {
     | '/api/v1/api-tokens'
     | '/api/v1/me'
     | '/api/v1/plans'
+    | '/api/v1/reports'
     | '/api/v1/videos'
     | '/api/chat/sessions/$sessionId'
     | '/api/v1/api-tokens/$tokenId'
@@ -422,6 +434,7 @@ export interface RootRouteChildren {
   ApiV1ApiTokensRoute: typeof ApiV1ApiTokensRouteWithChildren
   ApiV1MeRoute: typeof ApiV1MeRoute
   ApiV1PlansRoute: typeof ApiV1PlansRouteWithChildren
+  ApiV1ReportsRoute: typeof ApiV1ReportsRoute
   ApiV1VideosRoute: typeof ApiV1VideosRouteWithChildren
   ApiV1AuthDeleteAccountRoute: typeof ApiV1AuthDeleteAccountRoute
   ApiV1AuthLoginRoute: typeof ApiV1AuthLoginRoute
@@ -550,6 +563,13 @@ declare module '@tanstack/react-router' {
       path: '/api/v1/videos'
       fullPath: '/api/v1/videos'
       preLoaderRoute: typeof ApiV1VideosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/v1/reports': {
+      id: '/api/v1/reports'
+      path: '/api/v1/reports'
+      fullPath: '/api/v1/reports'
+      preLoaderRoute: typeof ApiV1ReportsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/v1/plans': {
@@ -756,6 +776,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiV1ApiTokensRoute: ApiV1ApiTokensRouteWithChildren,
   ApiV1MeRoute: ApiV1MeRoute,
   ApiV1PlansRoute: ApiV1PlansRouteWithChildren,
+  ApiV1ReportsRoute: ApiV1ReportsRoute,
   ApiV1VideosRoute: ApiV1VideosRouteWithChildren,
   ApiV1AuthDeleteAccountRoute: ApiV1AuthDeleteAccountRoute,
   ApiV1AuthLoginRoute: ApiV1AuthLoginRoute,

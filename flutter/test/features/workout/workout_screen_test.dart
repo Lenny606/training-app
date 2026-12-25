@@ -10,7 +10,10 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../helpers/responsive.dart';
 import 'workout_fakes.dart';
 
+final _reports = <String>[];
+
 final _access = MediaAccess(
+  report: (media, reason, details) async => _reports.add('${media.id} $reason'),
   baseUri: Uri.parse('http://api.test'),
   headers: () => const {'Authorization': 'Bearer token-1'},
   videoBuilder: (context, url, headers, interactive) =>
@@ -320,6 +323,44 @@ void main() {
       await tester.tap(find.byTooltip('Close lightbox'));
       await tester.pumpAndSettle();
       expect(find.byTooltip('Close lightbox'), findsNothing);
+    });
+
+    testWidgets('only an AI image can be reported from the lightbox', (
+      tester,
+    ) async {
+      _reports.clear();
+      await _pumpScreen(
+        tester,
+        plans: [
+          plan('p1', [
+            activity(
+              'a',
+              media: [
+                media.first,
+                _media('m3', 'Squat (AI Generated).webp', 'image/webp'),
+              ],
+            ),
+          ]),
+        ],
+        width: 360,
+      );
+
+      await tester.tap(find.bySemanticsLabel('View image bench.jpg'));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Report AI image'), findsNothing);
+
+      await tester.tap(find.byTooltip('Next media'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Report AI image'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Something else'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Send report'));
+      await tester.pumpAndSettle();
+      expect(_reports, ['m3 other']);
+      await tester.tap(find.text('Close'));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Close lightbox'), findsOneWidget);
     });
 
     testWidgets('a single item has no previous or next buttons', (

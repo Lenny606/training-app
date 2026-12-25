@@ -19,6 +19,7 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:migrate:prod": "node scripts/migrate.mjs",
+    "reports": "node scripts/list-reports.mjs",
     "db:studio": "drizzle-kit studio",
     "lint": "eslint .",
     "format": "prettier --write ."

@@ -12,12 +12,16 @@ typedef MediaVideoBuilder =
       bool interactive,
     );
 
+typedef ReportMedia =
+    Future<void> Function(Media media, String reason, String details);
+
 /// Where uploaded media lives and how to authorise requests for it.
 class MediaAccess {
   const MediaAccess({
     required this.baseUri,
     required this.headers,
     required this.videoBuilder,
+    required this.report,
   });
 
   final Uri baseUri;
@@ -25,6 +29,7 @@ class MediaAccess {
   /// Evaluated per request because the access token rotates.
   final Map<String, String> Function() headers;
   final MediaVideoBuilder videoBuilder;
+  final ReportMedia report;
 
   Uri urlFor(Media media) =>
       baseUri.resolve('/uploads/${Uri.encodeComponent(media.fileName)}');

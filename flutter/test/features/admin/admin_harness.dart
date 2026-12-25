@@ -73,6 +73,7 @@ class AdminServer {
   bool failPlansList = false;
   String? uploadError;
   String? videoError;
+  String? reportError;
   int nextMedia = 1;
 
   Iterable<http.Request> where(String method, [String? path]) => requests.where(
@@ -150,7 +151,19 @@ class AdminServer {
       return jsonResponse(media('up${nextMedia++}'));
     }
     if (path == '/api/generate-image') {
-      return jsonResponse(media('ai${nextMedia++}'));
+      final id = 'ai${nextMedia++}';
+      return jsonResponse({
+        ...media(id),
+        'originalName': 'Squat (AI Generated).webp',
+      });
+    }
+    if (path == '/api/v1/reports') {
+      if (reportError != null) {
+        return jsonResponse({
+          'error': {'code': 'rate_limited', 'message': reportError},
+        }, 429);
+      }
+      return jsonResponse({'id': 'report-1'}, 201);
     }
     return jsonResponse({}, 404);
   }
@@ -182,7 +195,8 @@ XFile xfile(String name, {String? mime, int size = 8}) => XFile.fromData(
   mimeType: mime,
 );
 
-MediaAccess testAccess() => MediaAccess(
+MediaAccess testAccess(AppServices services) => MediaAccess(
+  report: services.media.report,
   baseUri: baseUri,
   headers: () => const {},
   videoBuilder: (context, url, headers, interactive) =>
@@ -224,7 +238,7 @@ Widget adminApp(
         builder: (context, state) => Scaffold(
           body: AdminScreen(
             mediaPicker: fake,
-            mediaAccess: testAccess(),
+            mediaAccess: testAccess(services),
             showVideoThumbnails: false,
             openUrl: (id) async => opened?.add(id),
           ),
@@ -236,7 +250,7 @@ Widget adminApp(
               body: PlanEditorScreen(
                 planId: state.pathParameters['planId']!,
                 mediaPicker: fake,
-                mediaAccess: testAccess(),
+                mediaAccess: testAccess(services),
               ),
             ),
           ),

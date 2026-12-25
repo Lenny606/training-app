@@ -74,6 +74,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
       baseUri: services.api.baseUri,
       headers: services.auth.mediaHeaders,
       videoBuilder: networkVideoBuilder,
+      report: services.media.report,
     );
     final controller = WorkoutController(
       loadPlans: services.plans.list,

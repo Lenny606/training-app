@@ -29,6 +29,7 @@ MediaAccess defaultMediaAccess(AppServices services) => MediaAccess(
   baseUri: services.api.baseUri,
   headers: services.auth.mediaHeaders,
   videoBuilder: networkVideoBuilder,
+  report: services.media.report,
 );
 
 class AdminScreen extends StatefulWidget {

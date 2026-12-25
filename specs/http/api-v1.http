@@ -230,6 +230,13 @@ Content-Type: image/png
 GET {{host}}/uploads/{{fileName}}
 Authorization: Bearer {{accessToken}}
 
+### Report an AI image
+POST {{host}}/api/v1/reports
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{ "mediaId": "{{uploaded.response.body.id}}", "reason": "other", "details": "smoke test" }
+
 ### Chat
 
 ### List chat sessions

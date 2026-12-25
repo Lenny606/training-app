@@ -67,4 +67,15 @@ class MediaApi {
     );
     return Media.fromJson(json);
   }
+
+  Future<void> report(Media media, String reason, String details) async {
+    await _api.postJson(
+      '/api/v1/reports',
+      body: {
+        'mediaId': media.id,
+        'reason': reason,
+        if (details.isNotEmpty) 'details': details,
+      },
+    );
+  }
 }
