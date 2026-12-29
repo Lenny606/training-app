@@ -1,5 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router'
 
+// Registration is open and every generated image costs money. Failed attempts
+// count too, because one attempt can trigger two paid OpenAI calls.
+const DAILY_LIMIT = 10
+const DAY_MS = 24 * 60 * 60 * 1000
+
 export const Route = createFileRoute('/api/generate-image')({
   server: {
     handlers: {
@@ -26,6 +31,16 @@ export const Route = createFileRoute('/api/generate-image')({
             return new Response(
               'AI generation is not configured on the server.',
               { status: 500 },
+            )
+          }
+
+          const { checkRateLimit } = await import('../auth/rate-limit')
+          if (
+            !checkRateLimit(`generate-image:${user.id}`, DAILY_LIMIT, DAY_MS)
+          ) {
+            return new Response(
+              `You can generate up to ${DAILY_LIMIT} images per day. Please try again later.`,
+              { status: 429 },
             )
           }
 
