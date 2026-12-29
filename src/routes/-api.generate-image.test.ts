@@ -3,6 +3,7 @@ import { Route } from './api.generate-image'
 import { createDb, type DbClient } from '../db/client'
 import { runMigrations } from '../db/migrate'
 import { media } from '../db/schema'
+import { resetRateLimits } from '../auth/rate-limit'
 import { eq } from 'drizzle-orm'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -36,6 +37,8 @@ vi.mock('../utils/upload', () => ({
 
 describe('POST /api/generate-image', () => {
   beforeEach(async () => {
+    resetRateLimits()
+
     // Set up in-memory db and run migrations
     db = createDb(':memory:')
     runMigrations(db)
@@ -253,5 +256,57 @@ describe('POST /api/generate-image', () => {
     const bodyObj = JSON.parse(requestOptions.body as string)
     expect(bodyObj.model).toBe('gpt-image-1')
     expect(bodyObj.size).toBe('1024x1024')
+  })
+  describe('daily limit', () => {
+    const generate = (body: unknown = { name: 'Pushups' }) =>
+      postHandler({
+        request: new Request('http://localhost/api/generate-image', {
+          method: 'POST',
+          body: JSON.stringify(body),
+        }),
+      }) as Promise<Response>
+
+    const failingOpenAi = () =>
+      vi
+        .spyOn(globalThis, 'fetch')
+        .mockImplementation(async () => new Response('nope', { status: 500 }))
+
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
+    it('stops calling OpenAI after 10 attempts and resets after a day', async () => {
+      vi.useFakeTimers({ toFake: ['Date'] })
+      const fetchMock = failingOpenAi()
+      for (let i = 0; i < 10; i++) {
+        expect((await generate()).status).toBe(502)
+      }
+      fetchMock.mockClear()
+
+      const limited = await generate()
+      expect(limited.status).toBe(429)
+      expect(await limited.text()).toContain('up to 10 images per day')
+      expect(fetchMock).not.toHaveBeenCalled()
+
+      vi.setSystemTime(Date.now() + 24 * 60 * 60 * 1000 + 1)
+      expect((await generate()).status).toBe(502)
+    })
+
+    it('counts each user separately', async () => {
+      failingOpenAi()
+      for (let i = 0; i < 11; i++) await generate()
+      expect((await generate()).status).toBe(429)
+
+      mockUser = { id: 'user-2', email: 'other@example.com' }
+      expect((await generate()).status).toBe(502)
+    })
+
+    it('does not count rejected input', async () => {
+      failingOpenAi()
+      for (let i = 0; i < 11; i++) {
+        expect((await generate({ name: ' ' })).status).toBe(400)
+      }
+      expect((await generate()).status).toBe(502)
+    })
   })
 })
