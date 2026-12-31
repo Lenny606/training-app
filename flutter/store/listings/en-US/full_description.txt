@@ -1,0 +1,33 @@
+Apex puts your training plan and your workout timer in one place. Build a plan from exercises, rest and learning blocks, press play and follow along step by step.
+
+PLAN
+• Create as many plans as you need and set how many days a week you train
+• Give each exercise its time, sets, reps and weight
+• Add rest and short learning blocks between exercises
+• Reorder plans and activities at any time
+
+TRAIN
+• Large countdown you can read from a distance
+• See the current exercise, what comes next and the time left
+• Sound cues, which you can turn off
+• The screen stays on while the timer is running
+• Pause, skip or go back whenever you need to
+
+SEE HOW IT IS DONE
+• Attach your own photos and videos to an exercise
+• Generate an illustrative image with AI and report it if something is wrong
+• Keep your favourite YouTube training videos in one list
+
+MAKE IT YOURS
+• Light, dark or automatic appearance
+• Layout for phones and tablets
+• Connect your own AI assistant with an API token (for advanced users)
+
+PRIVACY
+• No ads and no analytics
+• Delete your account and its data directly in the app
+
+GOOD TO KNOW
+You need an Apex account and an internet connection. The app interface is in English.
+
+Apex is not a medical device and does not provide medical advice. AI images are illustrative and may be inaccurate. Consult a doctor before starting a new training programme, especially if you have health problems.

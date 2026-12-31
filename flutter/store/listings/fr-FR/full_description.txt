@@ -1,0 +1,33 @@
+Apex réunit votre programme d'entraînement et votre minuteur au même endroit. Composez un programme avec des exercices, des pauses et des blocs d'apprentissage, lancez-le et suivez-le étape par étape.
+
+PLANIFIEZ
+• Créez autant de programmes que nécessaire et indiquez le nombre de jours d'entraînement par semaine
+• Précisez la durée, les séries, les répétitions et la charge de chaque exercice
+• Ajoutez des pauses et de courts blocs d'apprentissage entre les exercices
+• Modifiez l'ordre des programmes et des activités à tout moment
+
+ENTRAÎNEZ-VOUS
+• Grand compte à rebours lisible de loin
+• Exercice en cours, étape suivante et temps restant en un coup d'œil
+• Signaux sonores que vous pouvez désactiver
+• L'écran reste allumé pendant que le minuteur tourne
+• Mettez en pause, passez ou revenez en arrière quand vous le souhaitez
+
+VOYEZ COMMENT FAIRE
+• Ajoutez vos propres photos et vidéos à un exercice
+• Générez une image d'illustration avec l'IA et signalez-la en cas de problème
+• Gardez vos vidéos d'entraînement YouTube préférées dans une seule liste
+
+PERSONNALISEZ
+• Apparence claire, sombre ou automatique
+• Mise en page pour téléphones et tablettes
+• Connectez votre propre assistant IA avec un jeton d'API (utilisateurs avancés)
+
+CONFIDENTIALITÉ
+• Sans publicité ni outil d'analyse
+• Supprimez votre compte et vos données directement dans l'application
+
+BON À SAVOIR
+Un compte Apex et une connexion internet sont nécessaires. L'interface de l'application est en anglais.
+
+Apex n'est pas un dispositif médical et ne fournit pas de conseils médicaux. Les images générées par l'IA sont illustratives et peuvent être inexactes. Consultez un médecin avant de commencer un nouveau programme d'entraînement, surtout si vous avez des problèmes de santé.

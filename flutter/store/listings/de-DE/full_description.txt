@@ -1,0 +1,33 @@
+Apex vereint Trainingsplan und Workout-Timer an einem Ort. Stelle deinen Plan aus Übungen, Pausen und Lerneinheiten zusammen, starte ihn und trainiere Schritt für Schritt.
+
+PLANEN
+• Erstelle beliebig viele Pläne und lege fest, an wie vielen Tagen pro Woche du trainierst
+• Gib für jede Übung Zeit, Sätze, Wiederholungen und Gewicht an
+• Füge zwischen den Übungen Pausen und kurze Lerneinheiten ein
+• Ändere die Reihenfolge von Plänen und Aktivitäten jederzeit
+
+TRAINIEREN
+• Großer Countdown, den du auch aus der Entfernung lesen kannst
+• Aktuelle Übung, nächster Schritt und verbleibende Zeit auf einen Blick
+• Akustische Signale, die sich ausschalten lassen
+• Der Bildschirm bleibt an, solange der Timer läuft
+• Pausieren, überspringen oder zurückgehen, wann immer du willst
+
+SEHEN, WIE ES GEHT
+• Füge einer Übung eigene Fotos und Videos hinzu
+• Erzeuge mit KI ein Beispielbild und melde es, wenn etwas nicht stimmt
+• Sammle deine liebsten YouTube-Trainingsvideos in einer Liste
+
+ANPASSEN
+• Helles, dunkles oder automatisches Design
+• Layout für Smartphones und Tablets
+• Verbinde deinen eigenen KI-Assistenten per API-Token (für Fortgeschrittene)
+
+DATENSCHUTZ
+• Keine Werbung und keine Analyse-Tools
+• Lösche dein Konto und deine Daten direkt in der App
+
+GUT ZU WISSEN
+Du brauchst ein Apex-Konto und eine Internetverbindung. Die Benutzeroberfläche ist auf Englisch.
+
+Apex ist kein Medizinprodukt und gibt keine medizinischen Ratschläge. KI-Bilder dienen nur zur Veranschaulichung und können ungenau sein. Sprich vor Beginn eines neuen Trainingsprogramms mit einem Arzt oder einer Ärztin, besonders bei gesundheitlichen Beschwerden.

@@ -1,0 +1,33 @@
+Apex spája tréningový plán a časovač na jednom mieste. Poskladajte si plán z cvikov, prestávok a výukových blokov, spustite ho a cvičte krok za krokom.
+
+PLÁNUJTE
+• Vytvorte si ľubovoľný počet plánov a nastavte, koľko dní v týždni cvičíte
+• Každému cviku zadajte čas, série, opakovania a váhu
+• Medzi cviky vložte prestávky a krátke výukové bloky
+• Poradie plánov aj aktivít môžete kedykoľvek zmeniť
+
+CVIČTE
+• Veľké odpočítavanie, ktoré prečítate aj z diaľky
+• Vidíte aktuálny cvik, čo nasleduje a koľko času zostáva
+• Zvukové upozornenia, ktoré sa dajú vypnúť
+• Displej pri spustenom časovači nezhasne
+• Tréning môžete pozastaviť, preskočiť cvik alebo sa vrátiť
+
+POZRITE SI, AKO NA TO
+• Pripojte k cviku vlastné fotky a videá
+• Nechajte si vytvoriť ilustračný obrázok pomocou AI a nahláste ho, ak nie je v poriadku
+• Majte obľúbené tréningové videá z YouTube v jednom zozname
+
+PRISPÔSOBTE SI APLIKÁCIU
+• Svetlý, tmavý alebo automatický vzhľad
+• Rozloženie pre telefóny aj tablety
+• Prepojenie s vlastným AI asistentom cez API token (pre pokročilých)
+
+SÚKROMIE
+• Žiadne reklamy ani analytika
+• Účet aj dáta vymažete priamo v aplikácii
+
+DOBRÉ VEDIEŤ
+Potrebujete účet Apex a pripojenie na internet. Rozhranie aplikácie je v angličtine.
+
+Apex nie je zdravotnícka pomôcka a neposkytuje lekárske rady. Obrázky vytvorené AI sú ilustračné a môžu byť nepresné. Pred začatím nového tréningového programu sa poraďte s lekárom, najmä ak máte zdravotné ťažkosti.

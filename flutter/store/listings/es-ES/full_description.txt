@@ -1,0 +1,33 @@
+Apex reúne tu plan de entrenamiento y tu temporizador en un solo lugar. Crea un plan con ejercicios, descansos y bloques de aprendizaje, pulsa el botón de inicio y síguelo paso a paso.
+
+PLANIFICA
+• Crea todos los planes que necesites e indica cuántos días a la semana entrenas
+• Asigna a cada ejercicio su tiempo, series, repeticiones y peso
+• Añade descansos y breves bloques de aprendizaje entre ejercicios
+• Cambia el orden de los planes y las actividades cuando quieras
+
+ENTRENA
+• Cuenta atrás grande que se lee a distancia
+• Consulta el ejercicio actual, el siguiente y el tiempo restante
+• Avisos sonoros que puedes desactivar
+• La pantalla permanece encendida mientras el temporizador está en marcha
+• Pausa, salta o retrocede cuando lo necesites
+
+MIRA CÓMO SE HACE
+• Añade tus propias fotos y vídeos a un ejercicio
+• Genera una imagen ilustrativa con IA y denúnciala si algo no está bien
+• Guarda tus vídeos de entrenamiento favoritos de YouTube en una lista
+
+A TU MANERA
+• Aspecto claro, oscuro o automático
+• Diseño para teléfonos y tabletas
+• Conecta tu propio asistente de IA con un token de API (para usuarios avanzados)
+
+PRIVACIDAD
+• Sin anuncios ni herramientas de analítica
+• Elimina tu cuenta y tus datos directamente en la aplicación
+
+ANTES DE EMPEZAR
+Necesitas una cuenta de Apex y conexión a internet. La interfaz de la aplicación está en inglés.
+
+Apex no es un producto sanitario y no ofrece consejo médico. Las imágenes de IA son ilustrativas y pueden ser inexactas. Consulta a un médico antes de empezar un nuevo programa de entrenamiento, sobre todo si tienes problemas de salud.

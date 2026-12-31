@@ -1,0 +1,33 @@
+Apex łączy plan treningowy i timer w jednym miejscu. Ułóż plan z ćwiczeń, przerw i bloków edukacyjnych, uruchom go i ćwicz krok po kroku.
+
+PLANUJ
+• Twórz dowolną liczbę planów i określ, ile dni w tygodniu ćwiczysz
+• Dla każdego ćwiczenia podaj czas, serie, powtórzenia i ciężar
+• Dodawaj między ćwiczeniami przerwy i krótkie bloki edukacyjne
+• W każdej chwili zmieniaj kolejność planów i aktywności
+
+ĆWICZ
+• Duże odliczanie widoczne z daleka
+• Bieżące ćwiczenie, następny krok i pozostały czas na jednym ekranie
+• Sygnały dźwiękowe, które można wyłączyć
+• Ekran nie gaśnie, gdy timer działa
+• Wstrzymuj, pomijaj lub cofaj się, kiedy chcesz
+
+ZOBACZ, JAK TO ZROBIĆ
+• Dodawaj do ćwiczeń własne zdjęcia i filmy
+• Wygeneruj obraz poglądowy za pomocą AI i zgłoś go, jeśli coś jest nie tak
+• Trzymaj ulubione filmy treningowe z YouTube na jednej liście
+
+DOPASUJ DO SIEBIE
+• Jasny, ciemny lub automatyczny wygląd
+• Układ na telefony i tablety
+• Połącz własnego asystenta AI za pomocą tokenu API (dla zaawansowanych)
+
+PRYWATNOŚĆ
+• Bez reklam i bez analityki
+• Konto i dane usuniesz bezpośrednio w aplikacji
+
+WARTO WIEDZIEĆ
+Potrzebujesz konta Apex i połączenia z internetem. Interfejs aplikacji jest w języku angielskim.
+
+Apex nie jest wyrobem medycznym i nie udziela porad medycznych. Obrazy AI mają charakter poglądowy i mogą być niedokładne. Przed rozpoczęciem nowego programu treningowego skonsultuj się z lekarzem, zwłaszcza jeśli masz problemy zdrowotne.
