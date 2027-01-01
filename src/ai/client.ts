@@ -22,7 +22,7 @@ const FACTORIES: Record<
   'gpt-5.2': { provider: 'openai', create: () => openaiText('gpt-5.2') },
   'claude-opus-4.8': {
     provider: 'anthropic',
-    create: () => anthropicText('claude-opus-4.8'),
+    create: () => anthropicText('claude-opus-4-8'),
   },
   'claude-haiku-4-5': {
     provider: 'anthropic',
